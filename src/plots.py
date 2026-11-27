@@ -68,3 +68,27 @@ def plot_model_comparison(summary, metric: str, path: str) -> None:
     ax.grid(axis="y", alpha=0.3)
     fig.tight_layout()
     _save(fig, path)
+
+
+def plot_per_class_f1(per_class, models: list, path: str) -> None:
+    """Grouped bars of test F1 per class for several models, classes sorted by size.
+
+    Args:
+        per_class: DataFrame from ``analysis.per_class_table`` (columns ``class``,
+            ``test_nodes`` and one column per model).
+        models: models to show (in this order).
+        path: output path without extension.
+    """
+    fig, ax = plt.subplots(figsize=(COL_W, 2.8))
+    x = np.arange(len(per_class))
+    width = 0.8 / len(models)
+    for k, m in enumerate(models):
+        ax.bar(x + (k - (len(models) - 1) / 2) * width, per_class[m], width=width, label=m)
+    ax.set_xticks(x)
+    ax.set_xticklabels([f"{c} (n={n:,})" for c, n in zip(per_class["class"], per_class["test_nodes"])],
+                       fontsize=6, rotation=45, ha="right")
+    ax.set(xlabel="Class id (test nodes), largest to smallest class", ylabel="Test F1 (%)", ylim=(0, 100))
+    ax.grid(axis="y", alpha=0.3)
+    ax.legend(ncol=len(models), loc="upper center", bbox_to_anchor=(0.5, 1.18), frameon=False)
+    fig.tight_layout()
+    _save(fig, path)
