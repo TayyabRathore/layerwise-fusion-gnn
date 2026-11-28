@@ -1,0 +1,36 @@
+
+=== summary ===
+ model  seeds  acc_mean  acc_std  f1_mean  f1_std
+fusion      3      87.6  0.07336    76.16  0.2265
+  sage      3     87.53   0.1414    74.02  0.8886
+
+=== significance ===
+reference   vs  accuracy_diff  accuracy_p  accuracy_cohens_d  macro_f1_diff  macro_f1_p  macro_f1_cohens_d
+   fusion sage        0.06592      0.5253             0.5851          2.138     0.04566              3.298
+
+=== per_class_f1 ===
+ class  fusion  test_nodes  sage
+     2   97.65        8151 97.64
+     0   87.59        6335 87.24
+     6   93.56        6202 93.94
+     1    45.6        2602 44.73
+     8   90.63        1696 91.18
+    10   93.32        1291 93.39
+    11   28.95        1057 5.379
+     4      77         900 77.29
+     9   90.41         691 90.65
+     7   60.24         259 58.61
+     3   72.76         146 74.15
+
+=== efficiency ===
+ model  parameters  train_s_per_epoch  inference_us_per_node  peak_gpu_gb
+fusion      333324              4.467                  9.583       0.5931
+  sage      330380              2.802                  5.915        0.587
+
+=== published_comparison ===
+ model  acc_mean    best_published  gain_points  relative_improvement_pct
+fusion      87.6 GraphSAGE (87.10)       0.4963                    0.5698
+  sage     87.53 GraphSAGE (87.10)       0.4304                    0.4941
+
+saved tables in results/cluster_fashion/abl_no_edgedrop/clip/analysis_ele-fashion_clip/
+saved results/cluster_fashion/abl_no_edgedrop/clip/figures/per_class_f1_ele-fashion_clip.png / .pdf

@@ -1,0 +1,617 @@
+Thu Nov 26 12:29:41 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 580.178.04             Driver Version: 580.178.04     CUDA Version: 13.0     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA A100-SXM4-40GB          Off |   00000000:41:00.0 Off |                    0 |
+| N/A   29C    P0             55W /  400W |       0MiB /  40960MiB |      0%      Default |
+|                                         |                        |             Disabled |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+
+device: cuda | results: results/cluster_fashion/main/imagebind/results.json
+/lustre06/project/6070689/trathore/layerwise-fusion-gnn/src/data.py:70: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  edges = _to_numpy(torch.load(os.path.join(root, "nc_edges-nodeid.pt"))).astype(np.int64)
+/lustre06/project/6070689/trathore/layerwise-fusion-gnn/src/data.py:73: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  labels = _to_numpy(torch.load(os.path.join(root, "labels-w-missing.pt"))).astype(np.int64)
+/lustre06/project/6070689/trathore/layerwise-fusion-gnn/src/data.py:74: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  split = torch.load(os.path.join(root, "split.pt"))
+/lustre06/project/6070689/trathore/layerwise-fusion-gnn/src/data.py:75: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  feat = _to_numpy(torch.load(os.path.join(root, FEATURE_FILES[feature]), map_location="cpu"))
+ele-fashion [imagebind]: 97,766 nodes | 199,586 undirected edges | 11 classes present (ids 0..11) | train/val/test 58,659/9,777/29,330
+[run ] ele-fashion|imagebind|fusion|seed0
+  epoch 00 | loss 0.7396 | val acc 0.8535 | 5.1s
+  epoch 01 | loss 0.5170 | val acc 0.8643 | 4.6s
+  epoch 02 | loss 0.4870 | val acc 0.8666 | 4.6s
+  epoch 03 | loss 0.4705 | val acc 0.8664 | 4.6s
+  epoch 04 | loss 0.4582 | val acc 0.8702 | 4.6s
+  epoch 05 | loss 0.4502 | val acc 0.8720 | 4.6s
+  epoch 06 | loss 0.4426 | val acc 0.8679 | 4.6s
+  epoch 07 | loss 0.4372 | val acc 0.8710 | 4.6s
+  epoch 08 | loss 0.4279 | val acc 0.8716 | 4.6s
+  epoch 09 | loss 0.4199 | val acc 0.8675 | 4.6s
+  epoch 10 | loss 0.4163 | val acc 0.8717 | 4.6s
+  epoch 11 | loss 0.4091 | val acc 0.8730 | 4.6s
+  epoch 12 | loss 0.4016 | val acc 0.8733 | 4.6s
+  epoch 13 | loss 0.3972 | val acc 0.8765 | 4.6s
+  epoch 14 | loss 0.3893 | val acc 0.8741 | 4.6s
+  epoch 15 | loss 0.3809 | val acc 0.8774 | 4.6s
+  epoch 16 | loss 0.3713 | val acc 0.8788 | 4.7s
+  epoch 17 | loss 0.3679 | val acc 0.8786 | 4.6s
+  epoch 18 | loss 0.3571 | val acc 0.8818 | 4.6s
+  epoch 19 | loss 0.3494 | val acc 0.8805 | 4.6s
+  epoch 20 | loss 0.3393 | val acc 0.8814 | 4.6s
+  epoch 21 | loss 0.3326 | val acc 0.8817 | 4.6s
+  epoch 22 | loss 0.3219 | val acc 0.8807 | 4.7s
+  epoch 23 | loss 0.3158 | val acc 0.8826 | 4.7s
+  epoch 24 | loss 0.3065 | val acc 0.8821 | 4.6s
+  epoch 25 | loss 0.3024 | val acc 0.8800 | 4.6s
+  epoch 26 | loss 0.2936 | val acc 0.8830 | 4.7s
+  epoch 27 | loss 0.2925 | val acc 0.8817 | 4.7s
+  epoch 28 | loss 0.2888 | val acc 0.8805 | 4.7s
+  epoch 29 | loss 0.2899 | val acc 0.8815 | 4.6s
+       test accuracy 0.8837 | macro-F1 0.7920 | best epoch 26 | 464,396 parameters
+[run ] ele-fashion|imagebind|fusion|seed1
+  epoch 00 | loss 0.7426 | val acc 0.8521 | 4.6s
+  epoch 01 | loss 0.5200 | val acc 0.8598 | 4.6s
+  epoch 02 | loss 0.4879 | val acc 0.8682 | 4.6s
+  epoch 03 | loss 0.4697 | val acc 0.8682 | 4.6s
+  epoch 04 | loss 0.4581 | val acc 0.8676 | 4.6s
+  epoch 05 | loss 0.4492 | val acc 0.8666 | 4.6s
+  epoch 06 | loss 0.4421 | val acc 0.8686 | 4.6s
+  epoch 07 | loss 0.4362 | val acc 0.8732 | 4.6s
+  epoch 08 | loss 0.4277 | val acc 0.8717 | 4.6s
+  epoch 09 | loss 0.4219 | val acc 0.8724 | 4.6s
+  epoch 10 | loss 0.4166 | val acc 0.8749 | 4.6s
+  epoch 11 | loss 0.4071 | val acc 0.8752 | 4.6s
+  epoch 12 | loss 0.4037 | val acc 0.8774 | 4.6s
+  epoch 13 | loss 0.3976 | val acc 0.8737 | 4.6s
+  epoch 14 | loss 0.3894 | val acc 0.8743 | 4.5s
+  epoch 15 | loss 0.3780 | val acc 0.8786 | 4.5s
+  epoch 16 | loss 0.3700 | val acc 0.8780 | 4.6s
+  epoch 17 | loss 0.3644 | val acc 0.8754 | 4.6s
+  epoch 18 | loss 0.3578 | val acc 0.8826 | 4.6s
+  epoch 19 | loss 0.3499 | val acc 0.8776 | 4.6s
+  epoch 20 | loss 0.3378 | val acc 0.8778 | 4.6s
+  epoch 21 | loss 0.3331 | val acc 0.8838 | 4.6s
+  epoch 22 | loss 0.3239 | val acc 0.8832 | 4.6s
+  epoch 23 | loss 0.3137 | val acc 0.8836 | 4.5s
+  epoch 24 | loss 0.3085 | val acc 0.8836 | 4.6s
+  epoch 25 | loss 0.3030 | val acc 0.8833 | 4.6s
+  epoch 26 | loss 0.2975 | val acc 0.8810 | 4.6s
+  epoch 27 | loss 0.2928 | val acc 0.8823 | 4.6s
+  epoch 28 | loss 0.2906 | val acc 0.8824 | 4.6s
+  epoch 29 | loss 0.2902 | val acc 0.8825 | 4.6s
+       test accuracy 0.8817 | macro-F1 0.7833 | best epoch 21 | 464,396 parameters
+[run ] ele-fashion|imagebind|fusion|seed2
+  epoch 00 | loss 0.7381 | val acc 0.8540 | 4.5s
+  epoch 01 | loss 0.5156 | val acc 0.8629 | 4.6s
+  epoch 02 | loss 0.4865 | val acc 0.8667 | 4.6s
+  epoch 03 | loss 0.4660 | val acc 0.8690 | 4.6s
+  epoch 04 | loss 0.4563 | val acc 0.8693 | 4.6s
+  epoch 05 | loss 0.4489 | val acc 0.8709 | 4.6s
+  epoch 06 | loss 0.4411 | val acc 0.8703 | 4.6s
+  epoch 07 | loss 0.4357 | val acc 0.8715 | 4.6s
+  epoch 08 | loss 0.4296 | val acc 0.8678 | 4.6s
+  epoch 09 | loss 0.4216 | val acc 0.8732 | 4.6s
+  epoch 10 | loss 0.4159 | val acc 0.8732 | 4.6s
+  epoch 11 | loss 0.4105 | val acc 0.8766 | 4.6s
+  epoch 12 | loss 0.4041 | val acc 0.8716 | 4.6s
+  epoch 13 | loss 0.3979 | val acc 0.8747 | 4.6s
+  epoch 14 | loss 0.3885 | val acc 0.8763 | 4.5s
+  epoch 15 | loss 0.3849 | val acc 0.8773 | 4.6s
+  epoch 16 | loss 0.3733 | val acc 0.8737 | 4.6s
+  epoch 17 | loss 0.3663 | val acc 0.8806 | 4.6s
+  epoch 18 | loss 0.3593 | val acc 0.8791 | 4.6s
+  epoch 19 | loss 0.3485 | val acc 0.8777 | 4.6s
+  epoch 20 | loss 0.3432 | val acc 0.8801 | 4.6s
+  epoch 21 | loss 0.3303 | val acc 0.8786 | 4.6s
+  epoch 22 | loss 0.3246 | val acc 0.8790 | 4.6s
+  epoch 23 | loss 0.3195 | val acc 0.8830 | 4.6s
+  epoch 24 | loss 0.3105 | val acc 0.8809 | 4.6s
+  epoch 25 | loss 0.3057 | val acc 0.8819 | 4.6s
+  epoch 26 | loss 0.3012 | val acc 0.8817 | 4.5s
+  epoch 27 | loss 0.2972 | val acc 0.8824 | 4.6s
+  epoch 28 | loss 0.2925 | val acc 0.8820 | 4.6s
+  epoch 29 | loss 0.2938 | val acc 0.8823 | 4.6s
+       test accuracy 0.8819 | macro-F1 0.7830 | best epoch 23 | 464,396 parameters
+[run ] ele-fashion|imagebind|fusion-gate|seed0
+  epoch 00 | loss 0.7339 | val acc 0.8516 | 5.4s
+  epoch 01 | loss 0.5173 | val acc 0.8656 | 5.2s
+  epoch 02 | loss 0.4857 | val acc 0.8667 | 5.3s
+  epoch 03 | loss 0.4720 | val acc 0.8679 | 5.2s
+  epoch 04 | loss 0.4573 | val acc 0.8692 | 5.2s
+  epoch 05 | loss 0.4508 | val acc 0.8683 | 5.2s
+  epoch 06 | loss 0.4416 | val acc 0.8686 | 5.2s
+  epoch 07 | loss 0.4379 | val acc 0.8703 | 5.2s
+  epoch 08 | loss 0.4258 | val acc 0.8708 | 5.2s
+  epoch 09 | loss 0.4206 | val acc 0.8729 | 5.3s
+  epoch 10 | loss 0.4179 | val acc 0.8764 | 5.2s
+  epoch 11 | loss 0.4100 | val acc 0.8765 | 5.2s
+  epoch 12 | loss 0.4029 | val acc 0.8749 | 5.3s
+  epoch 13 | loss 0.3952 | val acc 0.8772 | 5.2s
+  epoch 14 | loss 0.3864 | val acc 0.8756 | 5.3s
+  epoch 15 | loss 0.3804 | val acc 0.8742 | 5.2s
+  epoch 16 | loss 0.3725 | val acc 0.8800 | 5.2s
+  epoch 17 | loss 0.3673 | val acc 0.8786 | 5.2s
+  epoch 18 | loss 0.3532 | val acc 0.8811 | 5.3s
+  epoch 19 | loss 0.3495 | val acc 0.8803 | 5.3s
+  epoch 20 | loss 0.3405 | val acc 0.8821 | 5.2s
+  epoch 21 | loss 0.3327 | val acc 0.8832 | 5.2s
+  epoch 22 | loss 0.3247 | val acc 0.8838 | 5.2s
+  epoch 23 | loss 0.3168 | val acc 0.8843 | 5.3s
+  epoch 24 | loss 0.3091 | val acc 0.8814 | 5.2s
+  epoch 25 | loss 0.3038 | val acc 0.8809 | 5.2s
+  epoch 26 | loss 0.2968 | val acc 0.8824 | 5.2s
+  epoch 27 | loss 0.2949 | val acc 0.8816 | 5.3s
+  epoch 28 | loss 0.2915 | val acc 0.8806 | 5.2s
+  epoch 29 | loss 0.2925 | val acc 0.8813 | 5.2s
+       test accuracy 0.8826 | macro-F1 0.7773 | best epoch 23 | 563,084 parameters
+[run ] ele-fashion|imagebind|fusion-gate|seed1
+  epoch 00 | loss 0.7340 | val acc 0.8562 | 5.2s
+  epoch 01 | loss 0.5165 | val acc 0.8643 | 5.2s
+  epoch 02 | loss 0.4855 | val acc 0.8679 | 5.3s
+  epoch 03 | loss 0.4654 | val acc 0.8674 | 5.3s
+  epoch 04 | loss 0.4575 | val acc 0.8654 | 5.3s
+  epoch 05 | loss 0.4476 | val acc 0.8642 | 5.2s
+  epoch 06 | loss 0.4425 | val acc 0.8675 | 5.2s
+  epoch 07 | loss 0.4400 | val acc 0.8709 | 5.2s
+  epoch 08 | loss 0.4262 | val acc 0.8691 | 5.2s
+  epoch 09 | loss 0.4244 | val acc 0.8733 | 5.2s
+  epoch 10 | loss 0.4185 | val acc 0.8754 | 5.2s
+  epoch 11 | loss 0.4081 | val acc 0.8754 | 5.2s
+  epoch 12 | loss 0.4056 | val acc 0.8724 | 5.2s
+  epoch 13 | loss 0.3961 | val acc 0.8760 | 5.2s
+  epoch 14 | loss 0.3894 | val acc 0.8771 | 5.2s
+  epoch 15 | loss 0.3844 | val acc 0.8777 | 5.2s
+  epoch 16 | loss 0.3745 | val acc 0.8779 | 5.3s
+  epoch 17 | loss 0.3682 | val acc 0.8761 | 5.2s
+  epoch 18 | loss 0.3581 | val acc 0.8798 | 5.2s
+  epoch 19 | loss 0.3501 | val acc 0.8781 | 5.2s
+  epoch 20 | loss 0.3431 | val acc 0.8801 | 5.2s
+  epoch 21 | loss 0.3332 | val acc 0.8806 | 5.2s
+  epoch 22 | loss 0.3261 | val acc 0.8829 | 5.3s
+  epoch 23 | loss 0.3169 | val acc 0.8833 | 5.3s
+  epoch 24 | loss 0.3135 | val acc 0.8831 | 5.3s
+  epoch 25 | loss 0.3044 | val acc 0.8829 | 5.3s
+  epoch 26 | loss 0.3007 | val acc 0.8831 | 5.3s
+  epoch 27 | loss 0.2962 | val acc 0.8826 | 5.3s
+  epoch 28 | loss 0.2936 | val acc 0.8836 | 5.3s
+  epoch 29 | loss 0.2937 | val acc 0.8841 | 5.3s
+       test accuracy 0.8817 | macro-F1 0.7881 | best epoch 29 | 563,084 parameters
+[run ] ele-fashion|imagebind|fusion-gate|seed2
+  epoch 00 | loss 0.7333 | val acc 0.8486 | 5.3s
+  epoch 01 | loss 0.5191 | val acc 0.8578 | 5.3s
+  epoch 02 | loss 0.4896 | val acc 0.8642 | 5.3s
+  epoch 03 | loss 0.4711 | val acc 0.8686 | 5.3s
+  epoch 04 | loss 0.4591 | val acc 0.8687 | 5.3s
+  epoch 05 | loss 0.4506 | val acc 0.8724 | 5.3s
+  epoch 06 | loss 0.4433 | val acc 0.8684 | 5.3s
+  epoch 07 | loss 0.4366 | val acc 0.8680 | 5.3s
+  epoch 08 | loss 0.4303 | val acc 0.8670 | 5.3s
+  epoch 09 | loss 0.4265 | val acc 0.8714 | 5.3s
+  epoch 10 | loss 0.4174 | val acc 0.8738 | 5.3s
+  epoch 11 | loss 0.4089 | val acc 0.8761 | 5.3s
+  epoch 12 | loss 0.4032 | val acc 0.8735 | 5.2s
+  epoch 13 | loss 0.3963 | val acc 0.8751 | 5.3s
+  epoch 14 | loss 0.3867 | val acc 0.8764 | 5.3s
+  epoch 15 | loss 0.3847 | val acc 0.8781 | 5.2s
+  epoch 16 | loss 0.3721 | val acc 0.8737 | 5.3s
+  epoch 17 | loss 0.3652 | val acc 0.8780 | 5.3s
+  epoch 18 | loss 0.3593 | val acc 0.8781 | 5.3s
+  epoch 19 | loss 0.3472 | val acc 0.8783 | 5.3s
+  epoch 20 | loss 0.3406 | val acc 0.8794 | 5.3s
+  epoch 21 | loss 0.3323 | val acc 0.8783 | 5.3s
+  epoch 22 | loss 0.3239 | val acc 0.8773 | 5.3s
+  epoch 23 | loss 0.3176 | val acc 0.8811 | 5.3s
+  epoch 24 | loss 0.3091 | val acc 0.8800 | 5.3s
+  epoch 25 | loss 0.3015 | val acc 0.8796 | 5.2s
+  epoch 26 | loss 0.2986 | val acc 0.8785 | 5.2s
+  epoch 27 | loss 0.2962 | val acc 0.8796 | 5.2s
+  epoch 28 | loss 0.2921 | val acc 0.8805 | 5.2s
+  epoch 29 | loss 0.2901 | val acc 0.8806 | 5.2s
+       test accuracy 0.8826 | macro-F1 0.7860 | best epoch 23 | 563,084 parameters
+[run ] ele-fashion|imagebind|late|seed0
+  epoch 00 | loss 0.7655 | val acc 0.8534 | 4.6s
+  epoch 01 | loss 0.5422 | val acc 0.8640 | 4.6s
+  epoch 02 | loss 0.5100 | val acc 0.8659 | 4.5s
+  epoch 03 | loss 0.4905 | val acc 0.8629 | 4.5s
+  epoch 04 | loss 0.4859 | val acc 0.8657 | 4.5s
+  epoch 05 | loss 0.4742 | val acc 0.8685 | 4.5s
+  epoch 06 | loss 0.4673 | val acc 0.8672 | 4.5s
+  epoch 07 | loss 0.4621 | val acc 0.8696 | 4.5s
+  epoch 08 | loss 0.4548 | val acc 0.8690 | 4.5s
+  epoch 09 | loss 0.4514 | val acc 0.8666 | 4.5s
+  epoch 10 | loss 0.4433 | val acc 0.8712 | 4.5s
+  epoch 11 | loss 0.4376 | val acc 0.8710 | 4.5s
+  epoch 12 | loss 0.4307 | val acc 0.8687 | 4.5s
+  epoch 13 | loss 0.4212 | val acc 0.8711 | 4.5s
+  epoch 14 | loss 0.4181 | val acc 0.8699 | 4.5s
+  epoch 15 | loss 0.4086 | val acc 0.8736 | 4.5s
+  epoch 16 | loss 0.4026 | val acc 0.8734 | 4.5s
+  epoch 17 | loss 0.3957 | val acc 0.8741 | 4.5s
+  epoch 18 | loss 0.3862 | val acc 0.8755 | 4.5s
+  epoch 19 | loss 0.3826 | val acc 0.8757 | 4.5s
+  epoch 20 | loss 0.3702 | val acc 0.8763 | 4.5s
+  epoch 21 | loss 0.3643 | val acc 0.8753 | 4.5s
+  epoch 22 | loss 0.3571 | val acc 0.8759 | 4.5s
+  epoch 23 | loss 0.3507 | val acc 0.8773 | 4.5s
+  epoch 24 | loss 0.3450 | val acc 0.8773 | 4.5s
+  epoch 25 | loss 0.3370 | val acc 0.8752 | 4.5s
+  epoch 26 | loss 0.3328 | val acc 0.8760 | 4.5s
+  epoch 27 | loss 0.3305 | val acc 0.8756 | 4.5s
+  epoch 28 | loss 0.3261 | val acc 0.8755 | 4.5s
+  epoch 29 | loss 0.3264 | val acc 0.8759 | 4.5s
+       test accuracy 0.8805 | macro-F1 0.7783 | best epoch 23 | 464,396 parameters
+[run ] ele-fashion|imagebind|late|seed1
+  epoch 00 | loss 0.7745 | val acc 0.8480 | 4.5s
+  epoch 01 | loss 0.5422 | val acc 0.8603 | 4.5s
+  epoch 02 | loss 0.5132 | val acc 0.8636 | 4.5s
+  epoch 03 | loss 0.4936 | val acc 0.8633 | 4.5s
+  epoch 04 | loss 0.4801 | val acc 0.8643 | 4.5s
+  epoch 05 | loss 0.4727 | val acc 0.8655 | 4.5s
+  epoch 06 | loss 0.4667 | val acc 0.8698 | 4.5s
+  epoch 07 | loss 0.4580 | val acc 0.8683 | 4.5s
+  epoch 08 | loss 0.4526 | val acc 0.8741 | 4.5s
+  epoch 09 | loss 0.4449 | val acc 0.8720 | 4.5s
+  epoch 10 | loss 0.4402 | val acc 0.8747 | 4.5s
+  epoch 11 | loss 0.4314 | val acc 0.8748 | 4.5s
+  epoch 12 | loss 0.4270 | val acc 0.8744 | 4.5s
+  epoch 13 | loss 0.4198 | val acc 0.8738 | 4.5s
+  epoch 14 | loss 0.4107 | val acc 0.8735 | 4.5s
+  epoch 15 | loss 0.4051 | val acc 0.8756 | 4.5s
+  epoch 16 | loss 0.3995 | val acc 0.8762 | 4.5s
+  epoch 17 | loss 0.3894 | val acc 0.8752 | 4.5s
+  epoch 18 | loss 0.3842 | val acc 0.8777 | 4.5s
+  epoch 19 | loss 0.3751 | val acc 0.8775 | 4.5s
+  epoch 20 | loss 0.3648 | val acc 0.8800 | 4.5s
+  epoch 21 | loss 0.3579 | val acc 0.8787 | 4.5s
+  epoch 22 | loss 0.3512 | val acc 0.8781 | 4.5s
+  epoch 23 | loss 0.3438 | val acc 0.8790 | 4.5s
+  epoch 24 | loss 0.3374 | val acc 0.8800 | 4.5s
+  epoch 25 | loss 0.3334 | val acc 0.8802 | 4.5s
+  epoch 26 | loss 0.3284 | val acc 0.8802 | 4.5s
+  epoch 27 | loss 0.3279 | val acc 0.8795 | 4.5s
+  epoch 28 | loss 0.3211 | val acc 0.8790 | 4.5s
+  epoch 29 | loss 0.3202 | val acc 0.8793 | 4.5s
+       test accuracy 0.8797 | macro-F1 0.7760 | best epoch 25 | 464,396 parameters
+[run ] ele-fashion|imagebind|late|seed2
+  epoch 00 | loss 0.7639 | val acc 0.8551 | 4.5s
+  epoch 01 | loss 0.5415 | val acc 0.8599 | 4.5s
+  epoch 02 | loss 0.5063 | val acc 0.8663 | 4.5s
+  epoch 03 | loss 0.4885 | val acc 0.8675 | 4.5s
+  epoch 04 | loss 0.4782 | val acc 0.8647 | 4.5s
+  epoch 05 | loss 0.4687 | val acc 0.8676 | 4.5s
+  epoch 06 | loss 0.4643 | val acc 0.8631 | 4.5s
+  epoch 07 | loss 0.4569 | val acc 0.8714 | 4.5s
+  epoch 08 | loss 0.4518 | val acc 0.8717 | 4.5s
+  epoch 09 | loss 0.4451 | val acc 0.8721 | 4.5s
+  epoch 10 | loss 0.4387 | val acc 0.8726 | 4.5s
+  epoch 11 | loss 0.4308 | val acc 0.8744 | 4.5s
+  epoch 12 | loss 0.4234 | val acc 0.8720 | 4.5s
+  epoch 13 | loss 0.4172 | val acc 0.8737 | 4.5s
+  epoch 14 | loss 0.4104 | val acc 0.8745 | 4.5s
+  epoch 15 | loss 0.4057 | val acc 0.8758 | 4.5s
+  epoch 16 | loss 0.3966 | val acc 0.8747 | 4.5s
+  epoch 17 | loss 0.3900 | val acc 0.8771 | 4.5s
+  epoch 18 | loss 0.3823 | val acc 0.8778 | 4.5s
+  epoch 19 | loss 0.3736 | val acc 0.8772 | 4.5s
+  epoch 20 | loss 0.3666 | val acc 0.8782 | 4.5s
+  epoch 21 | loss 0.3605 | val acc 0.8788 | 4.5s
+  epoch 22 | loss 0.3501 | val acc 0.8789 | 4.5s
+  epoch 23 | loss 0.3435 | val acc 0.8786 | 4.5s
+  epoch 24 | loss 0.3395 | val acc 0.8792 | 4.5s
+  epoch 25 | loss 0.3347 | val acc 0.8804 | 4.5s
+  epoch 26 | loss 0.3290 | val acc 0.8801 | 4.5s
+  epoch 27 | loss 0.3244 | val acc 0.8803 | 4.5s
+  epoch 28 | loss 0.3209 | val acc 0.8802 | 4.5s
+  epoch 29 | loss 0.3226 | val acc 0.8803 | 4.5s
+       test accuracy 0.8807 | macro-F1 0.7741 | best epoch 25 | 464,396 parameters
+[run ] ele-fashion|imagebind|sage|seed0
+  epoch 00 | loss 0.8187 | val acc 0.8432 | 3.1s
+  epoch 01 | loss 0.5637 | val acc 0.8581 | 3.0s
+  epoch 02 | loss 0.5209 | val acc 0.8624 | 3.0s
+  epoch 03 | loss 0.5072 | val acc 0.8641 | 3.0s
+  epoch 04 | loss 0.4872 | val acc 0.8675 | 2.9s
+  epoch 05 | loss 0.4794 | val acc 0.8700 | 2.9s
+  epoch 06 | loss 0.4710 | val acc 0.8688 | 2.9s
+  epoch 07 | loss 0.4691 | val acc 0.8712 | 2.9s
+  epoch 08 | loss 0.4588 | val acc 0.8720 | 2.9s
+  epoch 09 | loss 0.4523 | val acc 0.8719 | 2.9s
+  epoch 10 | loss 0.4441 | val acc 0.8739 | 2.9s
+  epoch 11 | loss 0.4390 | val acc 0.8764 | 2.9s
+  epoch 12 | loss 0.4325 | val acc 0.8747 | 2.9s
+  epoch 13 | loss 0.4266 | val acc 0.8753 | 2.9s
+  epoch 14 | loss 0.4196 | val acc 0.8741 | 2.9s
+  epoch 15 | loss 0.4131 | val acc 0.8765 | 2.9s
+  epoch 16 | loss 0.4012 | val acc 0.8765 | 2.9s
+  epoch 17 | loss 0.3959 | val acc 0.8800 | 2.9s
+  epoch 18 | loss 0.3865 | val acc 0.8815 | 2.9s
+  epoch 19 | loss 0.3759 | val acc 0.8824 | 2.9s
+  epoch 20 | loss 0.3708 | val acc 0.8830 | 2.9s
+  epoch 21 | loss 0.3610 | val acc 0.8837 | 2.9s
+  epoch 22 | loss 0.3515 | val acc 0.8859 | 2.9s
+  epoch 23 | loss 0.3423 | val acc 0.8849 | 2.9s
+  epoch 24 | loss 0.3333 | val acc 0.8863 | 2.9s
+  epoch 25 | loss 0.3279 | val acc 0.8872 | 2.9s
+  epoch 26 | loss 0.3237 | val acc 0.8867 | 2.9s
+  epoch 27 | loss 0.3219 | val acc 0.8872 | 2.9s
+  epoch 28 | loss 0.3204 | val acc 0.8870 | 2.9s
+  epoch 29 | loss 0.3174 | val acc 0.8868 | 2.9s
+       test accuracy 0.8854 | macro-F1 0.7881 | best epoch 25 | 592,524 parameters
+[run ] ele-fashion|imagebind|sage|seed1
+  epoch 00 | loss 0.8474 | val acc 0.8471 | 2.9s
+  epoch 01 | loss 0.5678 | val acc 0.8586 | 2.9s
+  epoch 02 | loss 0.5254 | val acc 0.8637 | 2.9s
+  epoch 03 | loss 0.5059 | val acc 0.8645 | 2.9s
+  epoch 04 | loss 0.4882 | val acc 0.8679 | 2.9s
+  epoch 05 | loss 0.4794 | val acc 0.8698 | 2.9s
+  epoch 06 | loss 0.4676 | val acc 0.8693 | 2.9s
+  epoch 07 | loss 0.4639 | val acc 0.8708 | 2.9s
+  epoch 08 | loss 0.4575 | val acc 0.8705 | 2.9s
+  epoch 09 | loss 0.4506 | val acc 0.8717 | 2.9s
+  epoch 10 | loss 0.4458 | val acc 0.8703 | 2.9s
+  epoch 11 | loss 0.4373 | val acc 0.8718 | 2.9s
+  epoch 12 | loss 0.4329 | val acc 0.8717 | 2.9s
+  epoch 13 | loss 0.4266 | val acc 0.8731 | 2.9s
+  epoch 14 | loss 0.4173 | val acc 0.8740 | 2.9s
+  epoch 15 | loss 0.4121 | val acc 0.8763 | 2.9s
+  epoch 16 | loss 0.4013 | val acc 0.8760 | 2.9s
+  epoch 17 | loss 0.3941 | val acc 0.8760 | 2.9s
+  epoch 18 | loss 0.3871 | val acc 0.8802 | 2.9s
+  epoch 19 | loss 0.3744 | val acc 0.8823 | 2.9s
+  epoch 20 | loss 0.3680 | val acc 0.8827 | 2.9s
+  epoch 21 | loss 0.3586 | val acc 0.8811 | 2.9s
+  epoch 22 | loss 0.3495 | val acc 0.8836 | 2.9s
+  epoch 23 | loss 0.3439 | val acc 0.8835 | 2.9s
+  epoch 24 | loss 0.3360 | val acc 0.8840 | 2.9s
+  epoch 25 | loss 0.3286 | val acc 0.8844 | 2.9s
+  epoch 26 | loss 0.3234 | val acc 0.8851 | 2.9s
+  epoch 27 | loss 0.3206 | val acc 0.8842 | 2.9s
+  epoch 28 | loss 0.3181 | val acc 0.8849 | 2.9s
+  epoch 29 | loss 0.3146 | val acc 0.8850 | 2.9s
+       test accuracy 0.8848 | macro-F1 0.7875 | best epoch 26 | 592,524 parameters
+[run ] ele-fashion|imagebind|sage|seed2
+  epoch 00 | loss 0.8348 | val acc 0.8457 | 2.9s
+  epoch 01 | loss 0.5644 | val acc 0.8601 | 2.9s
+  epoch 02 | loss 0.5249 | val acc 0.8654 | 2.9s
+  epoch 03 | loss 0.5046 | val acc 0.8666 | 2.9s
+  epoch 04 | loss 0.4916 | val acc 0.8681 | 2.9s
+  epoch 05 | loss 0.4799 | val acc 0.8673 | 2.9s
+  epoch 06 | loss 0.4732 | val acc 0.8684 | 2.9s
+  epoch 07 | loss 0.4653 | val acc 0.8680 | 2.9s
+  epoch 08 | loss 0.4561 | val acc 0.8675 | 2.9s
+  epoch 09 | loss 0.4525 | val acc 0.8704 | 2.9s
+  epoch 10 | loss 0.4465 | val acc 0.8700 | 2.9s
+  epoch 11 | loss 0.4385 | val acc 0.8711 | 2.9s
+  epoch 12 | loss 0.4370 | val acc 0.8723 | 2.9s
+  epoch 13 | loss 0.4256 | val acc 0.8731 | 2.9s
+  epoch 14 | loss 0.4156 | val acc 0.8746 | 2.9s
+  epoch 15 | loss 0.4126 | val acc 0.8745 | 2.9s
+  epoch 16 | loss 0.4005 | val acc 0.8783 | 2.9s
+  epoch 17 | loss 0.3964 | val acc 0.8791 | 2.9s
+  epoch 18 | loss 0.3860 | val acc 0.8806 | 2.9s
+  epoch 19 | loss 0.3818 | val acc 0.8798 | 2.9s
+  epoch 20 | loss 0.3676 | val acc 0.8810 | 2.9s
+  epoch 21 | loss 0.3601 | val acc 0.8819 | 2.9s
+  epoch 22 | loss 0.3527 | val acc 0.8831 | 2.9s
+  epoch 23 | loss 0.3458 | val acc 0.8821 | 2.9s
+  epoch 24 | loss 0.3382 | val acc 0.8823 | 2.9s
+  epoch 25 | loss 0.3328 | val acc 0.8828 | 2.9s
+  epoch 26 | loss 0.3297 | val acc 0.8842 | 2.9s
+  epoch 27 | loss 0.3239 | val acc 0.8837 | 2.9s
+  epoch 28 | loss 0.3179 | val acc 0.8839 | 2.9s
+  epoch 29 | loss 0.3209 | val acc 0.8838 | 2.9s
+       test accuracy 0.8842 | macro-F1 0.7876 | best epoch 26 | 592,524 parameters
+[run ] ele-fashion|imagebind|gcn|seed0
+  epoch 00 | loss 1.0288 | val acc 0.7711 | 3.5s
+  epoch 01 | loss 0.9015 | val acc 0.7810 | 3.2s
+  epoch 02 | loss 0.8811 | val acc 0.7834 | 3.2s
+  epoch 03 | loss 0.8621 | val acc 0.7818 | 3.2s
+  epoch 04 | loss 0.8566 | val acc 0.7856 | 3.2s
+  epoch 05 | loss 0.8531 | val acc 0.7852 | 3.2s
+  epoch 06 | loss 0.8436 | val acc 0.7862 | 3.2s
+  epoch 07 | loss 0.8365 | val acc 0.7864 | 3.1s
+  epoch 08 | loss 0.8338 | val acc 0.7876 | 3.1s
+  epoch 09 | loss 0.8314 | val acc 0.7894 | 3.1s
+  epoch 10 | loss 0.8208 | val acc 0.7873 | 3.1s
+  epoch 11 | loss 0.8160 | val acc 0.7892 | 3.1s
+  epoch 12 | loss 0.8066 | val acc 0.7884 | 3.1s
+  epoch 13 | loss 0.8046 | val acc 0.7886 | 3.1s
+  epoch 14 | loss 0.7980 | val acc 0.7901 | 3.1s
+  epoch 15 | loss 0.7916 | val acc 0.7928 | 3.1s
+  epoch 16 | loss 0.7841 | val acc 0.7912 | 3.1s
+  epoch 17 | loss 0.7874 | val acc 0.7939 | 3.1s
+  epoch 18 | loss 0.7747 | val acc 0.7954 | 3.1s
+  epoch 19 | loss 0.7748 | val acc 0.7938 | 3.1s
+  epoch 20 | loss 0.7659 | val acc 0.7948 | 3.1s
+  epoch 21 | loss 0.7605 | val acc 0.7924 | 3.1s
+  epoch 22 | loss 0.7533 | val acc 0.7948 | 3.1s
+  epoch 23 | loss 0.7504 | val acc 0.7953 | 3.1s
+  epoch 24 | loss 0.7432 | val acc 0.7956 | 3.1s
+  epoch 25 | loss 0.7421 | val acc 0.7945 | 3.1s
+  epoch 26 | loss 0.7357 | val acc 0.7953 | 3.1s
+  epoch 27 | loss 0.7330 | val acc 0.7953 | 3.1s
+  epoch 28 | loss 0.7319 | val acc 0.7949 | 3.1s
+  epoch 29 | loss 0.7382 | val acc 0.7942 | 3.1s
+       test accuracy 0.7933 | macro-F1 0.6065 | best epoch 24 | 297,612 parameters
+[run ] ele-fashion|imagebind|gcn|seed1
+  epoch 00 | loss 1.0348 | val acc 0.7761 | 3.1s
+  epoch 01 | loss 0.9019 | val acc 0.7799 | 3.1s
+  epoch 02 | loss 0.8807 | val acc 0.7798 | 3.1s
+  epoch 03 | loss 0.8664 | val acc 0.7831 | 3.1s
+  epoch 04 | loss 0.8561 | val acc 0.7847 | 3.1s
+  epoch 05 | loss 0.8497 | val acc 0.7860 | 3.1s
+  epoch 06 | loss 0.8395 | val acc 0.7852 | 3.1s
+  epoch 07 | loss 0.8392 | val acc 0.7874 | 3.1s
+  epoch 08 | loss 0.8323 | val acc 0.7863 | 3.1s
+  epoch 09 | loss 0.8304 | val acc 0.7880 | 3.1s
+  epoch 10 | loss 0.8217 | val acc 0.7887 | 3.1s
+  epoch 11 | loss 0.8157 | val acc 0.7875 | 3.1s
+  epoch 12 | loss 0.8104 | val acc 0.7888 | 3.1s
+  epoch 13 | loss 0.8067 | val acc 0.7904 | 3.1s
+  epoch 14 | loss 0.7997 | val acc 0.7912 | 3.1s
+  epoch 15 | loss 0.7936 | val acc 0.7933 | 3.1s
+  epoch 16 | loss 0.7888 | val acc 0.7935 | 3.1s
+  epoch 17 | loss 0.7803 | val acc 0.7922 | 3.1s
+  epoch 18 | loss 0.7797 | val acc 0.7936 | 3.1s
+  epoch 19 | loss 0.7710 | val acc 0.7944 | 3.1s
+  epoch 20 | loss 0.7658 | val acc 0.7939 | 3.1s
+  epoch 21 | loss 0.7586 | val acc 0.7958 | 3.1s
+  epoch 22 | loss 0.7541 | val acc 0.7974 | 3.1s
+  epoch 23 | loss 0.7472 | val acc 0.7953 | 3.1s
+  epoch 24 | loss 0.7407 | val acc 0.7970 | 3.1s
+  epoch 25 | loss 0.7375 | val acc 0.7971 | 3.1s
+  epoch 26 | loss 0.7362 | val acc 0.7970 | 3.1s
+  epoch 27 | loss 0.7360 | val acc 0.7961 | 3.1s
+  epoch 28 | loss 0.7352 | val acc 0.7972 | 3.1s
+  epoch 29 | loss 0.7295 | val acc 0.7966 | 3.1s
+       test accuracy 0.7951 | macro-F1 0.6096 | best epoch 22 | 297,612 parameters
+[run ] ele-fashion|imagebind|gcn|seed2
+  epoch 00 | loss 1.0395 | val acc 0.7769 | 3.1s
+  epoch 01 | loss 0.9034 | val acc 0.7813 | 3.1s
+  epoch 02 | loss 0.8834 | val acc 0.7840 | 3.1s
+  epoch 03 | loss 0.8690 | val acc 0.7857 | 3.1s
+  epoch 04 | loss 0.8571 | val acc 0.7864 | 3.1s
+  epoch 05 | loss 0.8518 | val acc 0.7878 | 3.1s
+  epoch 06 | loss 0.8474 | val acc 0.7892 | 3.1s
+  epoch 07 | loss 0.8363 | val acc 0.7889 | 3.1s
+  epoch 08 | loss 0.8339 | val acc 0.7879 | 3.1s
+  epoch 09 | loss 0.8253 | val acc 0.7894 | 3.1s
+  epoch 10 | loss 0.8181 | val acc 0.7862 | 3.1s
+  epoch 11 | loss 0.8175 | val acc 0.7884 | 3.1s
+  epoch 12 | loss 0.8135 | val acc 0.7867 | 3.1s
+  epoch 13 | loss 0.8089 | val acc 0.7907 | 3.1s
+  epoch 14 | loss 0.8043 | val acc 0.7914 | 3.1s
+  epoch 15 | loss 0.7960 | val acc 0.7937 | 3.1s
+  epoch 16 | loss 0.7855 | val acc 0.7906 | 3.1s
+  epoch 17 | loss 0.7828 | val acc 0.7922 | 3.1s
+  epoch 18 | loss 0.7810 | val acc 0.7921 | 3.1s
+  epoch 19 | loss 0.7720 | val acc 0.7937 | 3.1s
+  epoch 20 | loss 0.7658 | val acc 0.7941 | 3.1s
+  epoch 21 | loss 0.7597 | val acc 0.7961 | 3.1s
+  epoch 22 | loss 0.7559 | val acc 0.7946 | 3.1s
+  epoch 23 | loss 0.7483 | val acc 0.7954 | 3.1s
+  epoch 24 | loss 0.7450 | val acc 0.7933 | 3.1s
+  epoch 25 | loss 0.7407 | val acc 0.7958 | 3.1s
+  epoch 26 | loss 0.7387 | val acc 0.7943 | 3.1s
+  epoch 27 | loss 0.7345 | val acc 0.7962 | 3.1s
+  epoch 28 | loss 0.7331 | val acc 0.7955 | 3.1s
+  epoch 29 | loss 0.7307 | val acc 0.7947 | 3.1s
+       test accuracy 0.7944 | macro-F1 0.6097 | best epoch 27 | 297,612 parameters
+[run ] ele-fashion|imagebind|gat|seed0
+  epoch 00 | loss 1.0533 | val acc 0.7695 | 4.8s
+  epoch 01 | loss 0.9079 | val acc 0.7804 | 4.5s
+  epoch 02 | loss 0.8849 | val acc 0.7783 | 4.5s
+  epoch 03 | loss 0.8668 | val acc 0.7820 | 4.4s
+  epoch 04 | loss 0.8602 | val acc 0.7841 | 4.4s
+  epoch 05 | loss 0.8543 | val acc 0.7857 | 4.4s
+  epoch 06 | loss 0.8461 | val acc 0.7843 | 4.4s
+  epoch 07 | loss 0.8395 | val acc 0.7844 | 4.4s
+  epoch 08 | loss 0.8395 | val acc 0.7885 | 4.4s
+  epoch 09 | loss 0.8364 | val acc 0.7882 | 4.4s
+  epoch 10 | loss 0.8245 | val acc 0.7872 | 4.4s
+  epoch 11 | loss 0.8200 | val acc 0.7868 | 4.4s
+  epoch 12 | loss 0.8126 | val acc 0.7864 | 4.4s
+  epoch 13 | loss 0.8091 | val acc 0.7895 | 4.4s
+  epoch 14 | loss 0.8035 | val acc 0.7894 | 4.4s
+  epoch 15 | loss 0.7998 | val acc 0.7898 | 4.4s
+  epoch 16 | loss 0.7915 | val acc 0.7905 | 4.4s
+  epoch 17 | loss 0.7905 | val acc 0.7927 | 4.4s
+  epoch 18 | loss 0.7822 | val acc 0.7928 | 4.4s
+  epoch 19 | loss 0.7808 | val acc 0.7919 | 4.4s
+  epoch 20 | loss 0.7736 | val acc 0.7930 | 4.4s
+  epoch 21 | loss 0.7644 | val acc 0.7921 | 4.4s
+  epoch 22 | loss 0.7603 | val acc 0.7922 | 4.4s
+  epoch 23 | loss 0.7573 | val acc 0.7929 | 4.4s
+  epoch 24 | loss 0.7514 | val acc 0.7940 | 4.4s
+  epoch 25 | loss 0.7474 | val acc 0.7937 | 4.4s
+  epoch 26 | loss 0.7406 | val acc 0.7936 | 4.4s
+  epoch 27 | loss 0.7381 | val acc 0.7937 | 4.4s
+  epoch 28 | loss 0.7418 | val acc 0.7944 | 4.4s
+  epoch 29 | loss 0.7429 | val acc 0.7944 | 4.4s
+       test accuracy 0.7958 | macro-F1 0.6131 | best epoch 28 | 298,380 parameters
+[run ] ele-fashion|imagebind|gat|seed1
+  epoch 00 | loss 1.0521 | val acc 0.7750 | 4.4s
+  epoch 01 | loss 0.9075 | val acc 0.7806 | 4.4s
+  epoch 02 | loss 0.8833 | val acc 0.7765 | 4.4s
+  epoch 03 | loss 0.8702 | val acc 0.7839 | 4.4s
+  epoch 04 | loss 0.8573 | val acc 0.7837 | 4.4s
+  epoch 05 | loss 0.8547 | val acc 0.7832 | 4.4s
+  epoch 06 | loss 0.8430 | val acc 0.7842 | 4.4s
+  epoch 07 | loss 0.8413 | val acc 0.7863 | 4.4s
+  epoch 08 | loss 0.8366 | val acc 0.7864 | 4.4s
+  epoch 09 | loss 0.8335 | val acc 0.7845 | 4.4s
+  epoch 10 | loss 0.8260 | val acc 0.7884 | 4.4s
+  epoch 11 | loss 0.8203 | val acc 0.7880 | 4.4s
+  epoch 12 | loss 0.8137 | val acc 0.7865 | 4.3s
+  epoch 13 | loss 0.8095 | val acc 0.7843 | 4.4s
+  epoch 14 | loss 0.8065 | val acc 0.7909 | 4.3s
+  epoch 15 | loss 0.7994 | val acc 0.7908 | 4.3s
+  epoch 16 | loss 0.7943 | val acc 0.7908 | 4.3s
+  epoch 17 | loss 0.7895 | val acc 0.7917 | 4.3s
+  epoch 18 | loss 0.7864 | val acc 0.7914 | 4.3s
+  epoch 19 | loss 0.7769 | val acc 0.7922 | 4.3s
+  epoch 20 | loss 0.7712 | val acc 0.7930 | 4.3s
+  epoch 21 | loss 0.7636 | val acc 0.7929 | 4.3s
+  epoch 22 | loss 0.7621 | val acc 0.7928 | 4.4s
+  epoch 23 | loss 0.7549 | val acc 0.7922 | 4.4s
+  epoch 24 | loss 0.7505 | val acc 0.7940 | 4.4s
+  epoch 25 | loss 0.7451 | val acc 0.7939 | 4.4s
+  epoch 26 | loss 0.7427 | val acc 0.7957 | 4.4s
+  epoch 27 | loss 0.7427 | val acc 0.7939 | 4.4s
+  epoch 28 | loss 0.7417 | val acc 0.7940 | 4.4s
+  epoch 29 | loss 0.7353 | val acc 0.7957 | 4.4s
+       test accuracy 0.7974 | macro-F1 0.6141 | best epoch 26 | 298,380 parameters
+[run ] ele-fashion|imagebind|gat|seed2
+  epoch 00 | loss 1.0663 | val acc 0.7743 | 4.4s
+  epoch 01 | loss 0.9115 | val acc 0.7826 | 4.4s
+  epoch 02 | loss 0.8881 | val acc 0.7832 | 4.4s
+  epoch 03 | loss 0.8741 | val acc 0.7839 | 4.4s
+  epoch 04 | loss 0.8576 | val acc 0.7868 | 4.4s
+  epoch 05 | loss 0.8534 | val acc 0.7826 | 4.4s
+  epoch 06 | loss 0.8514 | val acc 0.7892 | 4.4s
+  epoch 07 | loss 0.8381 | val acc 0.7876 | 4.4s
+  epoch 08 | loss 0.8399 | val acc 0.7860 | 4.4s
+  epoch 09 | loss 0.8291 | val acc 0.7875 | 4.4s
+  epoch 10 | loss 0.8228 | val acc 0.7857 | 4.4s
+  epoch 11 | loss 0.8197 | val acc 0.7896 | 4.4s
+  epoch 12 | loss 0.8185 | val acc 0.7900 | 4.4s
+  epoch 13 | loss 0.8129 | val acc 0.7900 | 4.4s
+  epoch 14 | loss 0.8101 | val acc 0.7891 | 4.4s
+  epoch 15 | loss 0.8003 | val acc 0.7906 | 4.4s
+  epoch 16 | loss 0.7951 | val acc 0.7902 | 4.4s
+  epoch 17 | loss 0.7870 | val acc 0.7908 | 4.4s
+  epoch 18 | loss 0.7847 | val acc 0.7918 | 4.4s
+  epoch 19 | loss 0.7793 | val acc 0.7926 | 4.4s
+  epoch 20 | loss 0.7733 | val acc 0.7939 | 4.4s
+  epoch 21 | loss 0.7630 | val acc 0.7970 | 4.4s
+  epoch 22 | loss 0.7603 | val acc 0.7930 | 4.4s
+  epoch 23 | loss 0.7547 | val acc 0.7934 | 4.4s
+  epoch 24 | loss 0.7488 | val acc 0.7936 | 4.4s
+  epoch 25 | loss 0.7468 | val acc 0.7945 | 4.4s
+  epoch 26 | loss 0.7442 | val acc 0.7941 | 4.4s
+  epoch 27 | loss 0.7395 | val acc 0.7946 | 4.4s
+  epoch 28 | loss 0.7382 | val acc 0.7941 | 4.4s
+  epoch 29 | loss 0.7345 | val acc 0.7945 | 4.4s
+       test accuracy 0.7955 | macro-F1 0.6113 | best epoch 21 | 298,380 parameters
+
+      model  runs  accuracy_mean  accuracy_std  macro_f1_mean  macro_f1_std  epoch_time_s_mean  epoch_time_s_std  inference_us_per_node_mean  inference_us_per_node_std  peak_memory_gb_mean  peak_memory_gb_std  parameters
+     fusion     3         0.8825        0.0011         0.7861        0.0051             4.5923            0.0511                      9.5142                     0.1342               1.0970              0.0013      464396
+fusion-gate     3         0.8823        0.0005         0.7838        0.0057             5.2512            0.0108                      9.7415                     0.0742               1.1049              0.0049      563084
+       late     3         0.8803        0.0005         0.7761        0.0021             4.4903            0.0121                      9.3649                     0.0672               1.0983              0.0013      464396
+       sage     3         0.8848        0.0006         0.7877        0.0003             2.9002            0.0194                      5.7986                     0.0204               1.1015              0.0025      592524
+        gcn     3         0.7943        0.0009         0.6086        0.0018             3.1227            0.0166                      6.6498                     0.0721               1.1200              0.0023      297612
+        gat     3         0.7962        0.0010         0.6128        0.0014             4.3755            0.0203                      7.3456                     0.0258               1.0946              0.0022      298380
+saved results/cluster_fashion/main/imagebind/figures/curves_ele-fashion_imagebind.png / .pdf
+saved results/cluster_fashion/main/imagebind/figures/accuracy_ele-fashion_imagebind.png / .pdf
+saved results/cluster_fashion/main/imagebind/figures/macro_f1_ele-fashion_imagebind.png / .pdf

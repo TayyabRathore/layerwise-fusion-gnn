@@ -1,0 +1,15 @@
+\begin{table}[!t]
+\centering
+\caption{Test results on books-nc with clip features (mean $\pm$ std over 3 seeds).}
+\label{tab:results_booksnc_clip}
+\small
+\begin{tabular}{lcc}
+\hline
+Model & Accuracy (\%) & Macro-F1 (\%) \\
+\hline
+Layer-wise fusion (ours) & \textbf{86.13 $\pm$ 0.02} & \textbf{84.62 $\pm$ 0.04} \\
+Late fusion (two streams) & 85.47 $\pm$ 0.04 & 83.85 $\pm$ 0.06 \\
+GraphSAGE (early) & 85.91 $\pm$ 0.07 & 84.45 $\pm$ 0.12 \\
+\hline
+\end{tabular}
+\end{table}

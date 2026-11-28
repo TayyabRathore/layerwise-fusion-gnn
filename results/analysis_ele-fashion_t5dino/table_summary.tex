@@ -1,0 +1,15 @@
+\begin{table}[!t]
+\centering
+\caption{Test results on ele-fashion with t5dino features (mean $\pm$ std over 3 seeds).}
+\label{tab:results_elefashion_t5dino}
+\small
+\begin{tabular}{lcc}
+\hline
+Model & Accuracy (\%) & Macro-F1 (\%) \\
+\hline
+Layer-wise fusion (ours) & \textbf{87.07 $\pm$ 0.08} & \textbf{73.96 $\pm$ 0.54} \\
+Late fusion (two streams) & 86.36 $\pm$ 0.16 & 70.99 $\pm$ 1.37 \\
+GraphSAGE (early) & 86.74 $\pm$ 0.08 & 71.62 $\pm$ 0.23 \\
+\hline
+\end{tabular}
+\end{table}

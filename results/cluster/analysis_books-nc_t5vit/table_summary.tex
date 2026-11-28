@@ -1,0 +1,15 @@
+\begin{table}[!t]
+\centering
+\caption{Test results on books-nc with t5vit features (mean $\pm$ std over 3 seeds).}
+\label{tab:results_booksnc_t5vit}
+\small
+\begin{tabular}{lcc}
+\hline
+Model & Accuracy (\%) & Macro-F1 (\%) \\
+\hline
+Layer-wise fusion (ours) & \textbf{85.19 $\pm$ 0.07} & \textbf{83.53 $\pm$ 0.08} \\
+Late fusion (two streams) & 84.34 $\pm$ 0.01 & 82.56 $\pm$ 0.04 \\
+GraphSAGE (early) & 84.53 $\pm$ 0.05 & 82.85 $\pm$ 0.04 \\
+\hline
+\end{tabular}
+\end{table}

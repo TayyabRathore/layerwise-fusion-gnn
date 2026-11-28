@@ -1,0 +1,15 @@
+\begin{table}[!t]
+\centering
+\caption{Test results on ele-fashion with t5vit features (mean $\pm$ std over 3 seeds).}
+\label{tab:results_elefashion_t5vit}
+\small
+\begin{tabular}{lcc}
+\hline
+Model & Accuracy (\%) & Macro-F1 (\%) \\
+\hline
+Layer-wise fusion (ours) & \textbf{87.04 $\pm$ 0.06} & \textbf{74.93 $\pm$ 0.12} \\
+Late fusion (two streams) & 86.22 $\pm$ 0.02 & 70.88 $\pm$ 0.04 \\
+GraphSAGE (early) & 86.90 $\pm$ 0.06 & 72.29 $\pm$ 0.34 \\
+\hline
+\end{tabular}
+\end{table}

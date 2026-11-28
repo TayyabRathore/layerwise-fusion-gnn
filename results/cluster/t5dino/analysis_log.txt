@@ -1,0 +1,39 @@
+
+=== summary ===
+ model  seeds  acc_mean  acc_std  f1_mean  f1_std
+fusion      3     85.26  0.02088    83.66 0.04204
+  late      3     84.44  0.03629    82.79 0.04053
+  sage      3     84.68  0.06561    83.02 0.09237
+
+=== significance ===
+reference   vs  accuracy_diff  accuracy_p  accuracy_cohens_d  macro_f1_diff  macro_f1_p  macro_f1_cohens_d
+   fusion late         0.8208   3.395e-05              27.72         0.8625   1.403e-05              20.89
+   fusion sage          0.584    0.002078              11.99         0.6348    0.002297              8.846
+
+=== per_class_f1 ===
+ class  fusion  test_nodes  late  sage
+     1   87.14       61149 86.33 86.59
+     2   85.24       29115 84.14 84.37
+     4   86.47       28447 85.74 85.82
+     3   88.34       27076 87.98 88.15
+     8   84.71       20879 83.87 84.12
+     6   78.68       12900  77.1 77.36
+     0   72.49       11037 71.76 71.99
+     9   89.81        5336 89.43 89.78
+     5   82.77        5113 81.74 82.48
+     7   80.93        2376 79.86 79.58
+
+=== efficiency ===
+ model  parameters  train_s_per_epoch  inference_us_per_node  peak_gpu_gb
+fusion      398346               53.4                  9.254        7.086
+  late      398346              49.41                  9.056        7.088
+  sage      461194              43.42                  5.909        7.086
+
+=== published_comparison ===
+ model  acc_mean    best_published  gain_points  relative_improvement_pct
+fusion     85.26 GraphSAGE (82.99)        2.273                     2.739
+  late     84.44 GraphSAGE (82.99)        1.452                      1.75
+  sage     84.68 GraphSAGE (82.99)        1.689                     2.036
+
+saved tables in results/cluster/analysis_books-nc_t5dino/
+saved results/cluster/t5dino/figures/per_class_f1_books-nc_t5dino.png / .pdf

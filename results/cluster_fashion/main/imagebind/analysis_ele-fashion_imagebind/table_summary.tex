@@ -1,0 +1,18 @@
+\begin{table}[!t]
+\centering
+\caption{Test results on ele-fashion with imagebind features (mean $\pm$ std over 3 seeds).}
+\label{tab:results_elefashion_imagebind}
+\small
+\begin{tabular}{lcc}
+\hline
+Model & Accuracy (\%) & Macro-F1 (\%) \\
+\hline
+Layer-wise fusion (ours) & 88.25 $\pm$ 0.11 & 78.61 $\pm$ 0.51 \\
+Layer-wise fusion, gated (ours) & 88.23 $\pm$ 0.05 & 78.38 $\pm$ 0.57 \\
+Late fusion (two streams) & 88.03 $\pm$ 0.05 & 77.61 $\pm$ 0.21 \\
+GraphSAGE (early) & \textbf{88.48 $\pm$ 0.06} & \textbf{78.77 $\pm$ 0.03} \\
+GCN (early) & 79.43 $\pm$ 0.09 & 60.86 $\pm$ 0.18 \\
+GAT (early) & 79.62 $\pm$ 0.10 & 61.28 $\pm$ 0.14 \\
+\hline
+\end{tabular}
+\end{table}

@@ -1,0 +1,39 @@
+
+=== summary ===
+ model  seeds  acc_mean  acc_std  f1_mean  f1_std
+fusion      3     85.19  0.06666    83.53 0.07678
+  late      3     84.34 0.008007    82.56 0.03601
+  sage      3     84.53  0.04939    82.85 0.03532
+
+=== significance ===
+reference   vs  accuracy_diff  accuracy_p  accuracy_cohens_d  macro_f1_diff  macro_f1_p  macro_f1_cohens_d
+   fusion late         0.8471    0.001814              17.84         0.9664   0.0003981              16.12
+   fusion sage          0.659   0.0002649              11.23         0.6835    0.001101              11.44
+
+=== per_class_f1 ===
+ class  fusion  test_nodes  late  sage
+     1   87.15       61149 86.26  86.5
+     2   85.06       29115 83.94 84.05
+     4   86.34       28447 85.72 85.67
+     3   88.39       27076 88.08 88.09
+     8   84.56       20879  83.9 84.07
+     6   78.36       12900 76.62 77.16
+     0   72.27       11037 71.42 71.66
+     9   89.44        5336 88.92  89.4
+     5   82.86        5113 81.41 82.28
+     7   80.88        2376 79.38  79.6
+
+=== efficiency ===
+ model  parameters  train_s_per_epoch  inference_us_per_node  peak_gpu_gb
+fusion      398346              54.25                  10.45        7.085
+  late      398346              49.84                  10.28        7.087
+  sage      461194              43.86                  6.739        7.091
+
+=== published_comparison ===
+ model  acc_mean    best_published  gain_points  relative_improvement_pct
+fusion     85.19 GraphSAGE (83.03)        2.158                     2.599
+  late     84.34 GraphSAGE (83.03)        1.311                     1.579
+  sage     84.53 GraphSAGE (83.03)        1.499                     1.805
+
+saved tables in results/cluster/analysis_books-nc_t5vit/
+saved results/cluster/t5vit/figures/per_class_f1_books-nc_t5vit.png / .pdf

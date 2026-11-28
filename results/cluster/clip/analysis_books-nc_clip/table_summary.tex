@@ -1,0 +1,18 @@
+\begin{table}[!t]
+\centering
+\caption{Test results on books-nc with clip features (mean $\pm$ std over 3 seeds).}
+\label{tab:results_booksnc_clip}
+\small
+\begin{tabular}{lcc}
+\hline
+Model & Accuracy (\%) & Macro-F1 (\%) \\
+\hline
+Layer-wise fusion (ours) & 86.02 $\pm$ 0.06 & 84.54 $\pm$ 0.07 \\
+Layer-wise fusion, gated (ours) & \textbf{86.03 $\pm$ 0.04} & \textbf{84.56 $\pm$ 0.04} \\
+Late fusion (two streams) & 85.35 $\pm$ 0.04 & 83.75 $\pm$ 0.02 \\
+GraphSAGE (early) & 85.77 $\pm$ 0.01 & 84.29 $\pm$ 0.04 \\
+GCN (early) & 80.68 $\pm$ 0.10 & 79.18 $\pm$ 0.25 \\
+GAT (early) & 82.72 $\pm$ 0.11 & 80.94 $\pm$ 0.10 \\
+\hline
+\end{tabular}
+\end{table}

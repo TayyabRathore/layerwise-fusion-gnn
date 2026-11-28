@@ -1,0 +1,52 @@
+
+=== summary ===
+      model  seeds  acc_mean  acc_std  f1_mean  f1_std
+     fusion      3     87.04   0.1315     74.5  0.7745
+fusion-gate      3     87.04  0.02055     74.8  0.2846
+       late      3      86.2  0.08013    71.03  0.6217
+       sage      3     86.84  0.07812    72.15   0.358
+        gcn      3     79.01  0.07097    59.66  0.2144
+        gat      3     79.11   0.1264    60.19  0.3004
+
+=== significance ===
+reference          vs  accuracy_diff  accuracy_p  accuracy_cohens_d  macro_f1_diff  macro_f1_p  macro_f1_cohens_d
+   fusion fusion-gate       0.001136      0.9895            0.01207        -0.2975       0.584              -0.51
+   fusion        late         0.8399    0.001673              7.712          3.474    0.004337              4.947
+   fusion        sage          0.208     0.09304              1.923          2.349     0.02017              3.894
+   fusion         gcn          8.032   2.093e-06                 76          14.84   0.0004197              26.12
+   fusion         gat          7.936   1.897e-07              61.53          14.31   0.0002347              24.36
+
+=== per_class_f1 ===
+ class  fusion  test_nodes  fusion-gate  late  sage   gcn   gat
+     2   97.44        8151        97.43 97.39 97.46 94.41 94.43
+     0    87.3        6335        87.31 86.98 87.02  81.2 81.39
+     6   92.89        6202        92.88 92.44 93.04  82.8 82.78
+     1   43.64        2602        44.33 42.23 43.72 30.48 29.99
+     8   90.33        1696        90.24 89.17  90.1 69.84 70.19
+    10   92.55        1291        92.48  91.4 92.26 82.03 82.36
+    11   21.64        1057        24.65 5.619     0     0     0
+     4   74.07         900        73.87 70.12 73.65    51 52.47
+     9   88.83         691        88.89 87.18 88.31 73.74 73.21
+     7    62.7         259        62.02 53.39 58.82 32.62 35.62
+     3   68.13         146         68.7  65.4 69.31 58.12 59.71
+
+=== efficiency ===
+      model  parameters  train_s_per_epoch  inference_us_per_node  peak_gpu_gb
+     fusion      398860              4.702                  9.912       0.8333
+fusion-gate      497548              5.413                  10.21       0.8598
+       late      398860              4.656                  9.779       0.8342
+       sage      461452              2.952                  5.866       0.8359
+        gcn      232076              3.139                  6.749       0.8511
+        gat      232844              4.498                  7.612       0.8305
+
+=== published_comparison ===
+      model  acc_mean best_published  gain_points  relative_improvement_pct
+     fusion     87.04    MLP (84.98)        2.064                     2.429
+fusion-gate     87.04    MLP (84.98)        2.063                     2.427
+       late      86.2    MLP (84.98)        1.224                      1.44
+       sage     86.84    MLP (84.98)        1.856                     2.184
+        gcn     79.01    MLP (84.98)       -5.968                    -7.022
+        gat     79.11    MLP (84.98)       -5.872                     -6.91
+
+saved tables in results/cluster_fashion/main/t5vit/analysis_ele-fashion_t5vit/
+saved results/cluster_fashion/main/t5vit/figures/per_class_f1_ele-fashion_t5vit.png / .pdf

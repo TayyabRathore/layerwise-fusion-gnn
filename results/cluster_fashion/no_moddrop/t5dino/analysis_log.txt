@@ -1,0 +1,40 @@
+
+=== summary ===
+ model  seeds  acc_mean  acc_std  f1_mean  f1_std
+fusion      3     87.15  0.08275    75.45  0.3478
+  late      3     86.44  0.09227    72.87  0.5383
+  sage      3     86.93   0.1246    72.07  0.4131
+
+=== significance ===
+reference   vs  accuracy_diff  accuracy_p  accuracy_cohens_d  macro_f1_diff  macro_f1_p  macro_f1_cohens_d
+   fusion late         0.7069   0.0006242              8.066          2.577    0.003908              5.687
+   fusion sage         0.2159     0.07619              2.041          3.385   0.0004752              8.865
+
+=== per_class_f1 ===
+ class  fusion  test_nodes  late  sage
+     2   97.44        8151 97.37 97.56
+     0   87.54        6335 87.36 87.04
+     6   93.13        6202 92.43 93.58
+     1   44.12        2602 42.07 43.23
+     8   89.86        1696 88.88 89.88
+    10    92.6        1291 91.82 92.25
+    11   33.01        1057 27.58     0
+     4   73.93         900 67.48 72.74
+     9   88.35         691 86.73 88.32
+     7   61.66         259 55.19 57.74
+     3   68.31         146  64.7 70.38
+
+=== efficiency ===
+ model  parameters  train_s_per_epoch  inference_us_per_node  peak_gpu_gb
+fusion      398860              4.574                  9.502       0.7995
+  late      398860              4.487                  9.402       0.8002
+  sage      461452               2.86                  5.861       0.8017
+
+=== published_comparison ===
+ model  acc_mean best_published  gain_points  relative_improvement_pct
+fusion     87.15  MMGCN (85.53)         1.62                     1.894
+  late     86.44  MMGCN (85.53)       0.9128                     1.067
+  sage     86.93  MMGCN (85.53)        1.404                     1.641
+
+saved tables in results/cluster_fashion/no_moddrop/t5dino/analysis_ele-fashion_t5dino/
+saved results/cluster_fashion/no_moddrop/t5dino/figures/per_class_f1_ele-fashion_t5dino.png / .pdf

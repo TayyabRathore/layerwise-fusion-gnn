@@ -1,0 +1,2 @@
+model,runs,accuracy_mean,accuracy_std,macro_f1_mean,macro_f1_std,epoch_time_s_mean,epoch_time_s_std,inference_us_per_node_mean,inference_us_per_node_std,peak_memory_gb_mean,peak_memory_gb_std,parameters
+late,3,0.8729628366859871,0.000548703611981987,0.7417255500003913,0.007054165676554457,3.5984507216347588,0.11103165193838538,8.77376599290986,0.2911022369662385,0.5478789119999999,0.0014285555134162479,333324

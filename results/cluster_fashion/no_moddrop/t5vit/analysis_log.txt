@@ -1,0 +1,40 @@
+
+=== summary ===
+ model  seeds  acc_mean  acc_std  f1_mean  f1_std
+fusion      3     86.96  0.06998    75.27  0.4882
+  late      3     86.26   0.2274    72.38  0.9907
+  sage      3     86.91   0.0681    72.55  0.1804
+
+=== significance ===
+reference   vs  accuracy_diff  accuracy_p  accuracy_cohens_d  macro_f1_diff  macro_f1_p  macro_f1_cohens_d
+   fusion late         0.7012     0.02509              4.167          2.887      0.0214              3.697
+   fusion sage        0.05228      0.4063             0.7571           2.72    0.005382              7.391
+
+=== per_class_f1 ===
+ class  fusion  test_nodes  late  sage
+     2   97.34        8151 97.36 97.46
+     0    87.4        6335 87.24 87.08
+     6   92.56        6202 92.05 93.08
+     1   44.48        2602 42.28 44.63
+     8    89.9        1696  88.7    90
+    10   92.14        1291  91.2 92.27
+    11    32.5        1057  19.5     0
+     4    73.8         900 69.76 74.05
+     9   88.59         691 86.92 87.88
+     7   62.03         259 55.79 61.57
+     3   67.24         146 65.43 70.07
+
+=== efficiency ===
+ model  parameters  train_s_per_epoch  inference_us_per_node  peak_gpu_gb
+fusion      398860              4.692                  9.985       0.7995
+  late      398860              4.494                  10.07       0.8003
+  sage      461452              2.855                  5.991       0.8013
+
+=== published_comparison ===
+ model  acc_mean best_published  gain_points  relative_improvement_pct
+fusion     86.96    MLP (84.98)         1.98                      2.33
+  late     86.26    MLP (84.98)        1.279                     1.505
+  sage     86.91    MLP (84.98)        1.928                     2.268
+
+saved tables in results/cluster_fashion/no_moddrop/t5vit/analysis_ele-fashion_t5vit/
+saved results/cluster_fashion/no_moddrop/t5vit/figures/per_class_f1_ele-fashion_t5vit.png / .pdf

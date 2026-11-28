@@ -141,3 +141,24 @@ Finished runs are skipped when a command is repeated, so an interrupted experime
 - The **test** set is used once per run, with those weights.
 - Reported: accuracy, macro-F1 (all classes weighted equally), per-class F1, parameters, peak GPU memory, training
   time per epoch and inference time per node; mean and standard deviation over three seeds.
+
+## Cluster runs (final results)
+
+All results in the report were produced on one NVIDIA A100 (40 GB) on the Narval cluster
+(Digital Research Alliance of Canada), with Python 3.11, PyTorch 2.4.1 and DGL 2.4.0.
+
+- `slurm/run_job.sh`: general Slurm job (`sbatch --job-name=<name> slurm/run_job.sh <output_dir> <run_experiment.py arguments>`)
+- `slurm/run_books.sh`: Goodreads-NC jobs per encoder and modality-dropout setting
+- `slurm/analyse_all.sh`: runs `run_analysis.py` on every result set
+
+Result folders:
+- `results/cluster_fashion/main/<encoder>`: Ele-Fashion, all six models, identical settings
+- `results/cluster_fashion/no_moddrop/<encoder>`: Ele-Fashion without modality dropout
+- `results/cluster_fashion/abl_no_edgedrop/clip`, `abl_no_ln/clip`: ablations
+- `results/cluster/<encoder>`: Goodreads-NC, identical settings
+- `results/cluster_no_moddrop/<encoder>`: Goodreads-NC without modality dropout
+- `results/cluster_logs/`: training logs of all jobs
+
+Each folder contains `results.json` (every run), the summary CSV and an `analysis_*` folder
+(summary, significance, per-class F1, efficiency, published comparison).
+Results in `results/` outside these folders are earlier runs on a local GPU and are not used in the report.

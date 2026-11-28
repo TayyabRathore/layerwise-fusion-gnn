@@ -1,0 +1,130 @@
+##### full (main)  (results/cluster_fashion/main/clip/results.json)
+  fusion (n=3)
+     accuracy                     0.8766 +- 0.0014
+     macro_f1                     0.7607 +- 0.0035
+     val_accuracy_best            0.8750 +- 0.0003
+     best_epoch                   24.3333 +- 2.0817
+     parameters                   333324.0000 +- 0.0000
+     epoch_time_s                 4.6313 +- 0.0218
+     inference_time_s             0.9274 +- 0.0065
+     inference_us_per_node        9.4861 +- 0.0668
+     peak_memory_gb               0.5766 +- 0.0022
+  late (n=3)
+     accuracy                     0.8740 +- 0.0012
+     macro_f1                     0.7462 +- 0.0059
+     val_accuracy_best            0.8738 +- 0.0009
+     best_epoch                   24.6667 +- 4.5092
+     parameters                   333324.0000 +- 0.0000
+     epoch_time_s                 4.5537 +- 0.0187
+     inference_time_s             0.9241 +- 0.0052
+     inference_us_per_node        9.4519 +- 0.0533
+     peak_memory_gb               0.5774 +- 0.0022
+  sage (n=3)
+     accuracy                     0.8752 +- 0.0003
+     macro_f1                     0.7386 +- 0.0027
+     val_accuracy_best            0.8738 +- 0.0006
+     best_epoch                   27.6667 +- 0.5774
+     parameters                   330380.0000 +- 0.0000
+     epoch_time_s                 2.9607 +- 0.0102
+     inference_time_s             0.5802 +- 0.0017
+     inference_us_per_node        5.9341 +- 0.0175
+     peak_memory_gb               0.5709 +- 0.0019
+
+##### no modality dropout  (results/cluster_fashion/no_moddrop/clip/results.json)
+  fusion (n=3)
+     accuracy                     0.8757 +- 0.0004
+     macro_f1                     0.7627 +- 0.0025
+     val_accuracy_best            0.8740 +- 0.0010
+     best_epoch                   26.0000 +- 2.0000
+     parameters                   333324.0000 +- 0.0000
+     epoch_time_s                 4.5492 +- 0.0184
+     inference_time_s             0.9398 +- 0.0274
+     inference_us_per_node        9.6127 +- 0.2803
+     peak_memory_gb               0.5482 +- 0.0023
+  late (n=3)
+     accuracy                     0.8735 +- 0.0023
+     macro_f1                     0.7468 +- 0.0091
+     val_accuracy_best            0.8731 +- 0.0010
+     best_epoch                   24.6667 +- 5.1316
+     parameters                   333324.0000 +- 0.0000
+     epoch_time_s                 4.4575 +- 0.0108
+     inference_time_s             0.9174 +- 0.0008
+     inference_us_per_node        9.3841 +- 0.0077
+     peak_memory_gb               0.5489 +- 0.0011
+  sage (n=3)
+     accuracy                     0.8767 +- 0.0006
+     macro_f1                     0.7440 +- 0.0024
+     val_accuracy_best            0.8751 +- 0.0009
+     best_epoch                   26.6667 +- 1.1547
+     parameters                   330380.0000 +- 0.0000
+     epoch_time_s                 2.8651 +- 0.0134
+     inference_time_s             0.5825 +- 0.0016
+     inference_us_per_node        5.9577 +- 0.0168
+     peak_memory_gb               0.5483 +- 0.0004
+
+##### no edge dropout  (results/cluster_fashion/abl_no_edgedrop/clip/results.json)
+  fusion (n=3)
+     accuracy                     0.8760 +- 0.0007
+     macro_f1                     0.7616 +- 0.0023
+     val_accuracy_best            0.8741 +- 0.0013
+     best_epoch                   26.6667 +- 2.0817
+     parameters                   333324.0000 +- 0.0000
+     epoch_time_s                 4.4668 +- 0.0237
+     inference_time_s             0.9369 +- 0.0241
+     inference_us_per_node        9.5826 +- 0.2468
+     peak_memory_gb               0.5931 +- 0.0024
+  sage (n=3)
+     accuracy                     0.8753 +- 0.0014
+     macro_f1                     0.7402 +- 0.0089
+     val_accuracy_best            0.8737 +- 0.0013
+     best_epoch                   26.6667 +- 1.1547
+     parameters                   330380.0000 +- 0.0000
+     epoch_time_s                 2.8017 +- 0.0155
+     inference_time_s             0.5783 +- 0.0005
+     inference_us_per_node        5.9151 +- 0.0056
+     peak_memory_gb               0.5870 +- 0.0015
+
+##### no LayerNorm  (results/cluster_fashion/abl_no_ln/clip/results.json)
+  fusion (n=3)
+     accuracy                     0.8762 +- 0.0004
+     macro_f1                     0.7583 +- 0.0015
+     val_accuracy_best            0.8741 +- 0.0010
+     best_epoch                   27.3333 +- 2.0817
+     parameters                   331788.0000 +- 0.0000
+     epoch_time_s                 4.3430 +- 0.0305
+     inference_time_s             0.9149 +- 0.0312
+     inference_us_per_node        9.3579 +- 0.3195
+     peak_memory_gb               0.5755 +- 0.0006
+  sage (n=3)
+     accuracy                     0.8733 +- 0.0006
+     macro_f1                     0.7255 +- 0.0024
+     val_accuracy_best            0.8715 +- 0.0002
+     best_epoch                   25.6667 +- 1.1547
+     parameters                   329612.0000 +- 0.0000
+     epoch_time_s                 2.7623 +- 0.0318
+     inference_time_s             0.5602 +- 0.0021
+     inference_us_per_node        5.7299 +- 0.0219
+     peak_memory_gb               0.5702 +- 0.0014
+
+##### abl_no_edgedrop
+=== summary ===
+ model  seeds  acc_mean  acc_std  f1_mean  f1_std
+fusion      3      87.6  0.07336    76.16  0.2265
+  sage      3     87.53   0.1414    74.02  0.8886
+
+=== significance ===
+reference   vs  accuracy_diff  accuracy_p  accuracy_cohens_d  macro_f1_diff  macro_f1_p  macro_f1_cohens_d
+   fusion sage        0.06592      0.5253             0.5851          2.138     0.04566              3.298
+
+=== per_class_f1 ===
+##### abl_no_ln
+=== summary ===
+ model  seeds  acc_mean  acc_std  f1_mean  f1_std
+fusion      3     87.62  0.04068    75.83  0.1465
+  sage      3     87.33  0.05627    72.55   0.244
+
+=== significance ===
+reference   vs  accuracy_diff  accuracy_p  accuracy_cohens_d  macro_f1_diff  macro_f1_p  macro_f1_cohens_d
+   fusion sage         0.2932    0.002652              5.973          3.288   0.0001542              16.34
+
+=== per_class_f1 ===

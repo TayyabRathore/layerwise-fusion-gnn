@@ -1,0 +1,15 @@
+\begin{table}[!t]
+\centering
+\caption{Test results on books-nc with t5dino features (mean $\pm$ std over 3 seeds).}
+\label{tab:results_booksnc_t5dino}
+\small
+\begin{tabular}{lcc}
+\hline
+Model & Accuracy (\%) & Macro-F1 (\%) \\
+\hline
+Layer-wise fusion (ours) & \textbf{85.40 $\pm$ 0.07} & \textbf{83.80 $\pm$ 0.07} \\
+Late fusion (two streams) & 84.58 $\pm$ 0.03 & 82.84 $\pm$ 0.03 \\
+GraphSAGE (early) & 84.90 $\pm$ 0.05 & 83.28 $\pm$ 0.04 \\
+\hline
+\end{tabular}
+\end{table}

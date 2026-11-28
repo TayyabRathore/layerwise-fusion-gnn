@@ -1,0 +1,18 @@
+\begin{table}[!t]
+\centering
+\caption{Test results on ele-fashion with clip features (mean $\pm$ std over 3 seeds).}
+\label{tab:results_elefashion_clip}
+\small
+\begin{tabular}{lcc}
+\hline
+Model & Accuracy (\%) & Macro-F1 (\%) \\
+\hline
+Layer-wise fusion (ours) & 87.58 $\pm$ 0.06 & 75.73 $\pm$ 0.34 \\
+Layer-wise fusion, gated (ours) & \textbf{87.71 $\pm$ 0.08} & \textbf{76.28 $\pm$ 0.27} \\
+Late fusion (two streams) & 87.21 $\pm$ 0.18 & 73.00 $\pm$ 0.81 \\
+GraphSAGE (early) & 87.45 $\pm$ 0.10 & 73.43 $\pm$ 0.39 \\
+GCN (early) & 79.25 $\pm$ 0.07 & 60.05 $\pm$ 0.31 \\
+GAT (early) & 79.47 $\pm$ 0.06 & 60.43 $\pm$ 0.25 \\
+\hline
+\end{tabular}
+\end{table}

@@ -1,0 +1,423 @@
+Thu Nov 26 12:29:41 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 580.178.04             Driver Version: 580.178.04     CUDA Version: 13.0     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA A100-SXM4-40GB          Off |   00000000:81:00.0 Off |                    0 |
+| N/A   31C    P0             53W /  400W |       0MiB /  40960MiB |      0%      Default |
+|                                         |                        |             Disabled |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+
+device: cuda | results: results/cluster/clip/results.json
+/lustre06/project/6070689/trathore/layerwise-fusion-gnn/src/data.py:70: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  edges = _to_numpy(torch.load(os.path.join(root, "nc_edges-nodeid.pt"))).astype(np.int64)
+/lustre06/project/6070689/trathore/layerwise-fusion-gnn/src/data.py:73: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  labels = _to_numpy(torch.load(os.path.join(root, "labels-w-missing.pt"))).astype(np.int64)
+/lustre06/project/6070689/trathore/layerwise-fusion-gnn/src/data.py:74: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  split = torch.load(os.path.join(root, "split.pt"))
+/lustre06/project/6070689/trathore/layerwise-fusion-gnn/src/data.py:75: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  feat = _to_numpy(torch.load(os.path.join(root, FEATURE_FILES[feature]), map_location="cpu"))
+books-nc [clip]: 685,294 nodes | 6,841,179 undirected edges | 10 classes present (ids 0..9) | train/val/test 406,689/67,805/203,428
+[run ] books-nc|clip|fusion|seed0
+  epoch 00 | loss 0.6824 | val acc 0.8069 | 49.8s
+  epoch 01 | loss 0.5938 | val acc 0.8151 | 49.1s
+  epoch 02 | loss 0.5757 | val acc 0.8194 | 49.0s
+  epoch 03 | loss 0.5670 | val acc 0.8147 | 49.0s
+  epoch 04 | loss 0.5597 | val acc 0.8286 | 49.0s
+  epoch 05 | loss 0.5548 | val acc 0.8296 | 49.0s
+  epoch 06 | loss 0.5506 | val acc 0.8274 | 48.9s
+  epoch 07 | loss 0.5466 | val acc 0.8277 | 48.9s
+  epoch 08 | loss 0.5423 | val acc 0.8291 | 48.9s
+  epoch 09 | loss 0.5381 | val acc 0.8167 | 48.9s
+  epoch 10 | loss 0.5331 | val acc 0.8259 | 48.9s
+  epoch 11 | loss 0.5286 | val acc 0.8326 | 49.0s
+  epoch 12 | loss 0.5245 | val acc 0.8362 | 49.0s
+  epoch 13 | loss 0.5191 | val acc 0.8372 | 49.1s
+  epoch 14 | loss 0.5141 | val acc 0.8358 | 49.1s
+  epoch 15 | loss 0.5073 | val acc 0.8396 | 49.2s
+  epoch 16 | loss 0.5031 | val acc 0.8411 | 49.1s
+  epoch 17 | loss 0.4966 | val acc 0.8427 | 49.2s
+  epoch 18 | loss 0.4898 | val acc 0.8436 | 49.2s
+  epoch 19 | loss 0.4847 | val acc 0.8460 | 49.1s
+  epoch 20 | loss 0.4785 | val acc 0.8464 | 49.0s
+  epoch 21 | loss 0.4716 | val acc 0.8502 | 49.1s
+  epoch 22 | loss 0.4647 | val acc 0.8497 | 49.0s
+  epoch 23 | loss 0.4579 | val acc 0.8525 | 49.0s
+  epoch 24 | loss 0.4527 | val acc 0.8547 | 48.9s
+  epoch 25 | loss 0.4465 | val acc 0.8556 | 49.0s
+  epoch 26 | loss 0.4406 | val acc 0.8578 | 48.9s
+  epoch 27 | loss 0.4376 | val acc 0.8583 | 48.9s
+  epoch 28 | loss 0.4346 | val acc 0.8595 | 48.9s
+  epoch 29 | loss 0.4335 | val acc 0.8590 | 49.0s
+       test accuracy 0.8603 | macro-F1 0.8456 | best epoch 28 | 332,810 parameters
+[run ] books-nc|clip|fusion|seed1
+  epoch 00 | loss 0.6846 | val acc 0.7922 | 42.4s
+  epoch 01 | loss 0.5948 | val acc 0.8140 | 42.4s
+  epoch 02 | loss 0.5784 | val acc 0.8136 | 42.4s
+  epoch 03 | loss 0.5676 | val acc 0.8170 | 42.4s
+  epoch 04 | loss 0.5600 | val acc 0.8192 | 42.4s
+  epoch 05 | loss 0.5545 | val acc 0.8161 | 42.4s
+  epoch 06 | loss 0.5497 | val acc 0.8238 | 42.4s
+  epoch 07 | loss 0.5452 | val acc 0.8220 | 42.4s
+  epoch 08 | loss 0.5403 | val acc 0.8245 | 42.4s
+  epoch 09 | loss 0.5364 | val acc 0.8254 | 42.4s
+  epoch 10 | loss 0.5316 | val acc 0.8270 | 42.4s
+  epoch 11 | loss 0.5273 | val acc 0.8310 | 42.4s
+  epoch 12 | loss 0.5227 | val acc 0.8288 | 42.4s
+  epoch 13 | loss 0.5180 | val acc 0.8388 | 42.4s
+  epoch 14 | loss 0.5127 | val acc 0.8332 | 42.4s
+  epoch 15 | loss 0.5073 | val acc 0.8384 | 42.4s
+  epoch 16 | loss 0.5025 | val acc 0.8410 | 42.4s
+  epoch 17 | loss 0.4957 | val acc 0.8403 | 42.4s
+  epoch 18 | loss 0.4891 | val acc 0.8437 | 42.4s
+  epoch 19 | loss 0.4836 | val acc 0.8451 | 42.4s
+  epoch 20 | loss 0.4766 | val acc 0.8403 | 42.4s
+  epoch 21 | loss 0.4695 | val acc 0.8516 | 42.4s
+  epoch 22 | loss 0.4646 | val acc 0.8517 | 42.4s
+  epoch 23 | loss 0.4570 | val acc 0.8531 | 42.4s
+  epoch 24 | loss 0.4514 | val acc 0.8526 | 42.4s
+  epoch 25 | loss 0.4458 | val acc 0.8576 | 42.4s
+  epoch 26 | loss 0.4408 | val acc 0.8574 | 42.4s
+  epoch 27 | loss 0.4377 | val acc 0.8596 | 42.4s
+  epoch 28 | loss 0.4342 | val acc 0.8591 | 42.5s
+  epoch 29 | loss 0.4329 | val acc 0.8580 | 42.4s
+       test accuracy 0.8596 | macro-F1 0.8446 | best epoch 27 | 332,810 parameters
+[run ] books-nc|clip|fusion|seed2
+  epoch 00 | loss 0.6841 | val acc 0.7966 | 42.5s
+  epoch 01 | loss 0.5946 | val acc 0.8084 | 42.4s
+  epoch 02 | loss 0.5779 | val acc 0.8213 | 42.4s
+  epoch 03 | loss 0.5671 | val acc 0.8241 | 42.4s
+  epoch 04 | loss 0.5604 | val acc 0.8225 | 42.4s
+  epoch 05 | loss 0.5546 | val acc 0.8230 | 42.4s
+  epoch 06 | loss 0.5497 | val acc 0.8200 | 42.4s
+  epoch 07 | loss 0.5468 | val acc 0.8285 | 42.4s
+  epoch 08 | loss 0.5414 | val acc 0.8294 | 42.4s
+  epoch 09 | loss 0.5371 | val acc 0.8235 | 42.4s
+  epoch 10 | loss 0.5331 | val acc 0.8331 | 42.4s
+  epoch 11 | loss 0.5285 | val acc 0.8321 | 42.3s
+  epoch 12 | loss 0.5236 | val acc 0.8346 | 42.4s
+  epoch 13 | loss 0.5185 | val acc 0.8379 | 42.4s
+  epoch 14 | loss 0.5123 | val acc 0.8345 | 42.4s
+  epoch 15 | loss 0.5080 | val acc 0.8345 | 42.5s
+  epoch 16 | loss 0.5022 | val acc 0.8377 | 42.5s
+  epoch 17 | loss 0.4963 | val acc 0.8402 | 42.5s
+  epoch 18 | loss 0.4905 | val acc 0.8439 | 42.4s
+  epoch 19 | loss 0.4843 | val acc 0.8443 | 42.4s
+  epoch 20 | loss 0.4767 | val acc 0.8484 | 42.4s
+  epoch 21 | loss 0.4703 | val acc 0.8497 | 42.4s
+  epoch 22 | loss 0.4633 | val acc 0.8517 | 42.4s
+  epoch 23 | loss 0.4589 | val acc 0.8516 | 42.4s
+  epoch 24 | loss 0.4522 | val acc 0.8563 | 42.4s
+  epoch 25 | loss 0.4458 | val acc 0.8552 | 42.4s
+  epoch 26 | loss 0.4407 | val acc 0.8579 | 42.3s
+  epoch 27 | loss 0.4373 | val acc 0.8580 | 42.2s
+  epoch 28 | loss 0.4351 | val acc 0.8583 | 42.3s
+  epoch 29 | loss 0.4343 | val acc 0.8587 | 42.2s
+       test accuracy 0.8607 | macro-F1 0.8459 | best epoch 29 | 332,810 parameters
+[run ] books-nc|clip|fusion-gate|seed0
+  epoch 00 | loss 0.6829 | val acc 0.8127 | 53.9s
+  epoch 01 | loss 0.5922 | val acc 0.8115 | 53.9s
+  epoch 02 | loss 0.5755 | val acc 0.8215 | 53.9s
+  epoch 03 | loss 0.5671 | val acc 0.8184 | 53.9s
+  epoch 04 | loss 0.5603 | val acc 0.8229 | 53.9s
+  epoch 05 | loss 0.5551 | val acc 0.8257 | 53.9s
+  epoch 06 | loss 0.5501 | val acc 0.8238 | 53.8s
+  epoch 07 | loss 0.5466 | val acc 0.8204 | 53.8s
+  epoch 08 | loss 0.5402 | val acc 0.8319 | 53.8s
+  epoch 09 | loss 0.5360 | val acc 0.8303 | 53.8s
+  epoch 10 | loss 0.5314 | val acc 0.8269 | 53.8s
+  epoch 11 | loss 0.5266 | val acc 0.8287 | 53.7s
+  epoch 12 | loss 0.5219 | val acc 0.8352 | 53.8s
+  epoch 13 | loss 0.5172 | val acc 0.8396 | 53.8s
+  epoch 14 | loss 0.5109 | val acc 0.8353 | 53.8s
+  epoch 15 | loss 0.5064 | val acc 0.8412 | 53.8s
+  epoch 16 | loss 0.5016 | val acc 0.8423 | 53.8s
+  epoch 17 | loss 0.4947 | val acc 0.8415 | 53.8s
+  epoch 18 | loss 0.4894 | val acc 0.8425 | 53.8s
+  epoch 19 | loss 0.4831 | val acc 0.8475 | 53.8s
+  epoch 20 | loss 0.4774 | val acc 0.8464 | 53.8s
+  epoch 21 | loss 0.4699 | val acc 0.8516 | 53.8s
+  epoch 22 | loss 0.4632 | val acc 0.8500 | 53.8s
+  epoch 23 | loss 0.4563 | val acc 0.8517 | 53.8s
+  epoch 24 | loss 0.4508 | val acc 0.8539 | 53.8s
+  epoch 25 | loss 0.4458 | val acc 0.8558 | 53.8s
+  epoch 26 | loss 0.4411 | val acc 0.8582 | 53.8s
+  epoch 27 | loss 0.4372 | val acc 0.8587 | 53.8s
+  epoch 28 | loss 0.4342 | val acc 0.8593 | 53.7s
+  epoch 29 | loss 0.4333 | val acc 0.8596 | 53.8s
+       test accuracy 0.8608 | macro-F1 0.8460 | best epoch 29 | 431,498 parameters
+[run ] books-nc|clip|fusion-gate|seed1
+  epoch 00 | loss 0.6833 | val acc 0.8025 | 53.7s
+  epoch 01 | loss 0.5939 | val acc 0.8150 | 53.8s
+  epoch 02 | loss 0.5790 | val acc 0.8167 | 53.8s
+  epoch 03 | loss 0.5679 | val acc 0.8148 | 53.8s
+  epoch 04 | loss 0.5609 | val acc 0.8124 | 53.8s
+  epoch 05 | loss 0.5555 | val acc 0.8236 | 53.8s
+  epoch 06 | loss 0.5506 | val acc 0.8245 | 53.8s
+  epoch 07 | loss 0.5462 | val acc 0.8239 | 53.8s
+  epoch 08 | loss 0.5404 | val acc 0.8252 | 53.8s
+  epoch 09 | loss 0.5364 | val acc 0.8214 | 53.8s
+  epoch 10 | loss 0.5316 | val acc 0.8315 | 53.9s
+  epoch 11 | loss 0.5287 | val acc 0.8293 | 53.8s
+  epoch 12 | loss 0.5229 | val acc 0.8252 | 53.8s
+  epoch 13 | loss 0.5185 | val acc 0.8352 | 53.8s
+  epoch 14 | loss 0.5127 | val acc 0.8323 | 53.8s
+  epoch 15 | loss 0.5076 | val acc 0.8410 | 53.8s
+  epoch 16 | loss 0.5031 | val acc 0.8397 | 53.8s
+  epoch 17 | loss 0.4964 | val acc 0.8410 | 53.8s
+  epoch 18 | loss 0.4907 | val acc 0.8436 | 53.8s
+  epoch 19 | loss 0.4851 | val acc 0.8448 | 53.8s
+  epoch 20 | loss 0.4769 | val acc 0.8454 | 53.9s
+  epoch 21 | loss 0.4714 | val acc 0.8519 | 53.9s
+  epoch 22 | loss 0.4650 | val acc 0.8508 | 53.9s
+  epoch 23 | loss 0.4582 | val acc 0.8530 | 53.9s
+  epoch 24 | loss 0.4532 | val acc 0.8525 | 53.9s
+  epoch 25 | loss 0.4476 | val acc 0.8569 | 54.0s
+  epoch 26 | loss 0.4428 | val acc 0.8569 | 53.9s
+  epoch 27 | loss 0.4391 | val acc 0.8578 | 53.9s
+  epoch 28 | loss 0.4374 | val acc 0.8585 | 53.8s
+  epoch 29 | loss 0.4347 | val acc 0.8578 | 53.8s
+       test accuracy 0.8600 | macro-F1 0.8453 | best epoch 28 | 431,498 parameters
+[run ] books-nc|clip|fusion-gate|seed2
+  epoch 00 | loss 0.6813 | val acc 0.8026 | 53.8s
+  epoch 01 | loss 0.5919 | val acc 0.8127 | 53.9s
+  epoch 02 | loss 0.5775 | val acc 0.8242 | 53.8s
+  epoch 03 | loss 0.5671 | val acc 0.8228 | 54.0s
+  epoch 04 | loss 0.5587 | val acc 0.8120 | 53.9s
+  epoch 05 | loss 0.5540 | val acc 0.8250 | 53.8s
+  epoch 06 | loss 0.5480 | val acc 0.8200 | 53.8s
+  epoch 07 | loss 0.5454 | val acc 0.8257 | 53.8s
+  epoch 08 | loss 0.5410 | val acc 0.8324 | 53.8s
+  epoch 09 | loss 0.5369 | val acc 0.8316 | 53.8s
+  epoch 10 | loss 0.5318 | val acc 0.8342 | 53.9s
+  epoch 11 | loss 0.5272 | val acc 0.8347 | 53.8s
+  epoch 12 | loss 0.5226 | val acc 0.8346 | 53.8s
+  epoch 13 | loss 0.5179 | val acc 0.8372 | 53.8s
+  epoch 14 | loss 0.5120 | val acc 0.8384 | 53.8s
+  epoch 15 | loss 0.5061 | val acc 0.8408 | 53.8s
+  epoch 16 | loss 0.5005 | val acc 0.8390 | 53.8s
+  epoch 17 | loss 0.4948 | val acc 0.8415 | 53.7s
+  epoch 18 | loss 0.4912 | val acc 0.8429 | 53.8s
+  epoch 19 | loss 0.4848 | val acc 0.8460 | 53.8s
+  epoch 20 | loss 0.4777 | val acc 0.8490 | 53.8s
+  epoch 21 | loss 0.4718 | val acc 0.8483 | 53.8s
+  epoch 22 | loss 0.4639 | val acc 0.8496 | 53.8s
+  epoch 23 | loss 0.4606 | val acc 0.8519 | 53.8s
+  epoch 24 | loss 0.4526 | val acc 0.8549 | 53.8s
+  epoch 25 | loss 0.4467 | val acc 0.8561 | 53.9s
+  epoch 26 | loss 0.4424 | val acc 0.8568 | 53.8s
+  epoch 27 | loss 0.4388 | val acc 0.8583 | 53.8s
+  epoch 28 | loss 0.4358 | val acc 0.8587 | 53.7s
+  epoch 29 | loss 0.4354 | val acc 0.8589 | 53.7s
+       test accuracy 0.8603 | macro-F1 0.8454 | best epoch 29 | 431,498 parameters
+[run ] books-nc|clip|late|seed0
+  epoch 00 | loss 0.7000 | val acc 0.7985 | 39.9s
+  epoch 01 | loss 0.6076 | val acc 0.8102 | 39.9s
+  epoch 02 | loss 0.5906 | val acc 0.8135 | 39.9s
+  epoch 03 | loss 0.5832 | val acc 0.8152 | 39.9s
+  epoch 04 | loss 0.5758 | val acc 0.8249 | 39.9s
+  epoch 05 | loss 0.5724 | val acc 0.8184 | 39.9s
+  epoch 06 | loss 0.5669 | val acc 0.8226 | 39.9s
+  epoch 07 | loss 0.5635 | val acc 0.8230 | 39.9s
+  epoch 08 | loss 0.5586 | val acc 0.8219 | 39.9s
+  epoch 09 | loss 0.5543 | val acc 0.8221 | 39.9s
+  epoch 10 | loss 0.5512 | val acc 0.8221 | 39.9s
+  epoch 11 | loss 0.5466 | val acc 0.8283 | 39.9s
+  epoch 12 | loss 0.5430 | val acc 0.8323 | 39.8s
+  epoch 13 | loss 0.5388 | val acc 0.8347 | 39.9s
+  epoch 14 | loss 0.5331 | val acc 0.8240 | 39.9s
+  epoch 15 | loss 0.5275 | val acc 0.8338 | 39.9s
+  epoch 16 | loss 0.5238 | val acc 0.8376 | 39.9s
+  epoch 17 | loss 0.5169 | val acc 0.8356 | 39.9s
+  epoch 18 | loss 0.5128 | val acc 0.8379 | 39.9s
+  epoch 19 | loss 0.5067 | val acc 0.8415 | 39.9s
+  epoch 20 | loss 0.5013 | val acc 0.8421 | 39.9s
+  epoch 21 | loss 0.4945 | val acc 0.8447 | 39.9s
+  epoch 22 | loss 0.4898 | val acc 0.8429 | 39.9s
+  epoch 23 | loss 0.4834 | val acc 0.8473 | 39.9s
+  epoch 24 | loss 0.4786 | val acc 0.8482 | 39.9s
+  epoch 25 | loss 0.4733 | val acc 0.8500 | 39.9s
+  epoch 26 | loss 0.4681 | val acc 0.8519 | 39.9s
+  epoch 27 | loss 0.4648 | val acc 0.8521 | 39.9s
+  epoch 28 | loss 0.4622 | val acc 0.8532 | 39.9s
+  epoch 29 | loss 0.4606 | val acc 0.8529 | 39.9s
+       test accuracy 0.8538 | macro-F1 0.8376 | best epoch 28 | 332,810 parameters
+[run ] books-nc|clip|late|seed1
+  epoch 00 | loss 0.6975 | val acc 0.8010 | 39.9s
+  epoch 01 | loss 0.6096 | val acc 0.8079 | 39.9s
+  epoch 02 | loss 0.5955 | val acc 0.8133 | 39.9s
+  epoch 03 | loss 0.5840 | val acc 0.8167 | 39.9s
+  epoch 04 | loss 0.5778 | val acc 0.8149 | 39.9s
+  epoch 05 | loss 0.5725 | val acc 0.8213 | 39.9s
+  epoch 06 | loss 0.5678 | val acc 0.8204 | 39.9s
+  epoch 07 | loss 0.5640 | val acc 0.8267 | 39.9s
+  epoch 08 | loss 0.5587 | val acc 0.8181 | 39.9s
+  epoch 09 | loss 0.5559 | val acc 0.8230 | 39.9s
+  epoch 10 | loss 0.5507 | val acc 0.8222 | 39.9s
+  epoch 11 | loss 0.5493 | val acc 0.8317 | 39.9s
+  epoch 12 | loss 0.5435 | val acc 0.8208 | 39.9s
+  epoch 13 | loss 0.5388 | val acc 0.8284 | 39.9s
+  epoch 14 | loss 0.5339 | val acc 0.8286 | 39.9s
+  epoch 15 | loss 0.5278 | val acc 0.8337 | 39.9s
+  epoch 16 | loss 0.5248 | val acc 0.8370 | 39.9s
+  epoch 17 | loss 0.5184 | val acc 0.8340 | 39.9s
+  epoch 18 | loss 0.5128 | val acc 0.8387 | 40.1s
+  epoch 19 | loss 0.5079 | val acc 0.8377 | 39.9s
+  epoch 20 | loss 0.5018 | val acc 0.8383 | 39.9s
+  epoch 21 | loss 0.4964 | val acc 0.8454 | 39.9s
+  epoch 22 | loss 0.4902 | val acc 0.8460 | 39.9s
+  epoch 23 | loss 0.4837 | val acc 0.8478 | 39.9s
+  epoch 24 | loss 0.4786 | val acc 0.8475 | 39.9s
+  epoch 25 | loss 0.4744 | val acc 0.8509 | 39.9s
+  epoch 26 | loss 0.4703 | val acc 0.8509 | 39.9s
+  epoch 27 | loss 0.4667 | val acc 0.8519 | 39.9s
+  epoch 28 | loss 0.4633 | val acc 0.8529 | 39.9s
+  epoch 29 | loss 0.4624 | val acc 0.8523 | 40.0s
+       test accuracy 0.8536 | macro-F1 0.8375 | best epoch 28 | 332,810 parameters
+[run ] books-nc|clip|late|seed2
+  epoch 00 | loss 0.6996 | val acc 0.8022 | 39.9s
+  epoch 01 | loss 0.6097 | val acc 0.8095 | 39.9s
+  epoch 02 | loss 0.5940 | val acc 0.8164 | 39.9s
+  epoch 03 | loss 0.5843 | val acc 0.8203 | 39.9s
+  epoch 04 | loss 0.5783 | val acc 0.8146 | 39.9s
+  epoch 05 | loss 0.5737 | val acc 0.8204 | 39.9s
+  epoch 06 | loss 0.5680 | val acc 0.8218 | 39.9s
+  epoch 07 | loss 0.5633 | val acc 0.8259 | 39.9s
+  epoch 08 | loss 0.5596 | val acc 0.8271 | 39.9s
+  epoch 09 | loss 0.5549 | val acc 0.8236 | 39.9s
+  epoch 10 | loss 0.5508 | val acc 0.8298 | 39.9s
+  epoch 11 | loss 0.5476 | val acc 0.8300 | 39.9s
+  epoch 12 | loss 0.5428 | val acc 0.8320 | 39.9s
+  epoch 13 | loss 0.5384 | val acc 0.8341 | 39.9s
+  epoch 14 | loss 0.5325 | val acc 0.8315 | 39.9s
+  epoch 15 | loss 0.5283 | val acc 0.8244 | 39.9s
+  epoch 16 | loss 0.5242 | val acc 0.8337 | 39.9s
+  epoch 17 | loss 0.5184 | val acc 0.8310 | 39.9s
+  epoch 18 | loss 0.5141 | val acc 0.8403 | 40.0s
+  epoch 19 | loss 0.5079 | val acc 0.8400 | 39.9s
+  epoch 20 | loss 0.5009 | val acc 0.8439 | 40.0s
+  epoch 21 | loss 0.4961 | val acc 0.8443 | 39.9s
+  epoch 22 | loss 0.4905 | val acc 0.8446 | 39.9s
+  epoch 23 | loss 0.4856 | val acc 0.8472 | 39.9s
+  epoch 24 | loss 0.4797 | val acc 0.8489 | 39.9s
+  epoch 25 | loss 0.4749 | val acc 0.8483 | 39.9s
+  epoch 26 | loss 0.4707 | val acc 0.8502 | 39.9s
+  epoch 27 | loss 0.4672 | val acc 0.8511 | 39.9s
+  epoch 28 | loss 0.4645 | val acc 0.8511 | 39.9s
+  epoch 29 | loss 0.4635 | val acc 0.8520 | 153.9s
+       test accuracy 0.8530 | macro-F1 0.8373 | best epoch 29 | 332,810 parameters
+[run ] books-nc|clip|sage|seed0
+  epoch 00 | loss 0.7193 | val acc 0.8043 | 33.3s
+  epoch 01 | loss 0.6161 | val acc 0.8152 | 33.3s
+  epoch 02 | loss 0.5993 | val acc 0.8195 | 33.3s
+  epoch 03 | loss 0.5910 | val acc 0.8227 | 33.3s
+  epoch 04 | loss 0.5885 | val acc 0.8218 | 33.3s
+  epoch 05 | loss 0.5840 | val acc 0.8239 | 33.4s
+  epoch 06 | loss 0.5808 | val acc 0.8209 | 33.3s
+  epoch 07 | loss 0.5772 | val acc 0.8254 | 33.3s
+  epoch 08 | loss 0.5730 | val acc 0.8213 | 33.3s
+  epoch 09 | loss 0.5708 | val acc 0.8163 | 33.3s
+  epoch 10 | loss 0.5644 | val acc 0.8248 | 33.3s
+  epoch 11 | loss 0.5617 | val acc 0.8258 | 33.3s
+  epoch 12 | loss 0.5575 | val acc 0.8288 | 33.3s
+  epoch 13 | loss 0.5534 | val acc 0.8326 | 33.4s
+  epoch 14 | loss 0.5487 | val acc 0.8296 | 33.3s
+  epoch 15 | loss 0.5424 | val acc 0.8364 | 33.3s
+  epoch 16 | loss 0.5367 | val acc 0.8355 | 33.3s
+  epoch 17 | loss 0.5322 | val acc 0.8384 | 33.3s
+  epoch 18 | loss 0.5251 | val acc 0.8365 | 33.3s
+  epoch 19 | loss 0.5191 | val acc 0.8392 | 33.3s
+  epoch 20 | loss 0.5133 | val acc 0.8436 | 33.3s
+  epoch 21 | loss 0.5048 | val acc 0.8474 | 33.3s
+  epoch 22 | loss 0.4991 | val acc 0.8457 | 33.3s
+  epoch 23 | loss 0.4921 | val acc 0.8487 | 33.3s
+  epoch 24 | loss 0.4862 | val acc 0.8515 | 33.3s
+  epoch 25 | loss 0.4805 | val acc 0.8519 | 33.3s
+  epoch 26 | loss 0.4746 | val acc 0.8539 | 33.3s
+  epoch 27 | loss 0.4724 | val acc 0.8554 | 33.3s
+  epoch 28 | loss 0.4700 | val acc 0.8558 | 33.3s
+  epoch 29 | loss 0.4675 | val acc 0.8558 | 33.3s
+       test accuracy 0.8578 | macro-F1 0.8430 | best epoch 28 | 330,122 parameters
+[run ] books-nc|clip|sage|seed1
+  epoch 00 | loss 0.7258 | val acc 0.8123 | 33.2s
+  epoch 01 | loss 0.6173 | val acc 0.8193 | 33.3s
+  epoch 02 | loss 0.5978 | val acc 0.8205 | 33.3s
+  epoch 03 | loss 0.5911 | val acc 0.8236 | 33.3s
+  epoch 04 | loss 0.5862 | val acc 0.8184 | 33.3s
+  epoch 05 | loss 0.5819 | val acc 0.8229 | 33.3s
+  epoch 06 | loss 0.5782 | val acc 0.8236 | 33.3s
+  epoch 07 | loss 0.5769 | val acc 0.8248 | 33.3s
+  epoch 08 | loss 0.5723 | val acc 0.8238 | 33.3s
+  epoch 09 | loss 0.5691 | val acc 0.8273 | 33.3s
+  epoch 10 | loss 0.5651 | val acc 0.8264 | 33.3s
+  epoch 11 | loss 0.5625 | val acc 0.8291 | 33.3s
+  epoch 12 | loss 0.5580 | val acc 0.8217 | 33.3s
+  epoch 13 | loss 0.5527 | val acc 0.8294 | 33.3s
+  epoch 14 | loss 0.5486 | val acc 0.8242 | 33.3s
+  epoch 15 | loss 0.5423 | val acc 0.8385 | 33.3s
+  epoch 16 | loss 0.5380 | val acc 0.8368 | 33.3s
+  epoch 17 | loss 0.5319 | val acc 0.8378 | 33.3s
+  epoch 18 | loss 0.5258 | val acc 0.8376 | 33.3s
+  epoch 19 | loss 0.5193 | val acc 0.8388 | 33.3s
+  epoch 20 | loss 0.5129 | val acc 0.8426 | 33.3s
+  epoch 21 | loss 0.5047 | val acc 0.8480 | 33.3s
+  epoch 22 | loss 0.4991 | val acc 0.8496 | 33.3s
+  epoch 23 | loss 0.4918 | val acc 0.8490 | 33.3s
+  epoch 24 | loss 0.4862 | val acc 0.8499 | 33.3s
+  epoch 25 | loss 0.4804 | val acc 0.8534 | 33.3s
+  epoch 26 | loss 0.4760 | val acc 0.8543 | 33.3s
+  epoch 27 | loss 0.4712 | val acc 0.8554 | 33.3s
+  epoch 28 | loss 0.4679 | val acc 0.8562 | 33.3s
+  epoch 29 | loss 0.4662 | val acc 0.8550 | 33.3s
+       test accuracy 0.8576 | macro-F1 0.8432 | best epoch 28 | 330,122 parameters
+[run ] books-nc|clip|sage|seed2
+  epoch 00 | loss 0.7230 | val acc 0.8036 | 33.3s
+  epoch 01 | loss 0.6163 | val acc 0.8159 | 33.3s
+  epoch 02 | loss 0.5989 | val acc 0.8227 | 33.3s
+  epoch 03 | loss 0.5918 | val acc 0.8206 | 33.3s
+  epoch 04 | loss 0.5854 | val acc 0.8204 | 33.3s
+  epoch 05 | loss 0.5829 | val acc 0.8212 | 33.3s
+  epoch 06 | loss 0.5789 | val acc 0.8222 | 33.3s
+  epoch 07 | loss 0.5759 | val acc 0.8233 | 33.3s
+  epoch 08 | loss 0.5715 | val acc 0.8307 | 33.3s
+  epoch 09 | loss 0.5694 | val acc 0.8263 | 33.3s
+  epoch 10 | loss 0.5659 | val acc 0.8316 | 33.3s
+  epoch 11 | loss 0.5605 | val acc 0.8308 | 33.3s
+  epoch 12 | loss 0.5564 | val acc 0.8293 | 33.3s
+  epoch 13 | loss 0.5526 | val acc 0.8348 | 33.3s
+  epoch 14 | loss 0.5464 | val acc 0.8358 | 33.3s
+  epoch 15 | loss 0.5421 | val acc 0.8352 | 33.3s
+  epoch 16 | loss 0.5368 | val acc 0.8376 | 33.3s
+  epoch 17 | loss 0.5301 | val acc 0.8322 | 33.3s
+  epoch 18 | loss 0.5240 | val acc 0.8408 | 33.3s
+  epoch 19 | loss 0.5183 | val acc 0.8391 | 33.3s
+  epoch 20 | loss 0.5124 | val acc 0.8451 | 33.3s
+  epoch 21 | loss 0.5057 | val acc 0.8479 | 33.3s
+  epoch 22 | loss 0.4980 | val acc 0.8484 | 33.3s
+  epoch 23 | loss 0.4912 | val acc 0.8523 | 33.3s
+  epoch 24 | loss 0.4860 | val acc 0.8526 | 33.3s
+  epoch 25 | loss 0.4804 | val acc 0.8514 | 33.3s
+  epoch 26 | loss 0.4754 | val acc 0.8545 | 33.3s
+  epoch 27 | loss 0.4702 | val acc 0.8560 | 33.4s
+  epoch 28 | loss 0.4691 | val acc 0.8554 | 33.3s
+  epoch 29 | loss 0.4673 | val acc 0.8563 | 33.3s
+       test accuracy 0.8577 | macro-F1 0.8424 | best epoch 29 | 330,122 parameters
+
+      model  runs  accuracy_mean  accuracy_std  macro_f1_mean  macro_f1_std  epoch_time_s_mean  epoch_time_s_std  inference_us_per_node_mean  inference_us_per_node_std  peak_memory_gb_mean  peak_memory_gb_std  parameters
+     fusion     3         0.8602        0.0006         0.8454        0.0007            44.6133            3.8317                      9.3320                     0.0348               4.9181              0.0228      332810
+fusion-gate     3         0.8603        0.0004         0.8456        0.0004            53.8138            0.0108                      9.3815                     0.0263               5.1455              0.0230      431498
+       late     3         0.8535        0.0004         0.8375        0.0002            41.1717            2.2024                     17.5746                    14.6738               4.9203              0.0185      332810
+       sage     3         0.8577        0.0001         0.8429        0.0004            33.3045            0.0088                      5.6863                     0.0167               4.9130              0.0120      330122
+saved results/cluster/clip/figures/curves_books-nc_clip.png / .pdf
+saved results/cluster/clip/figures/accuracy_books-nc_clip.png / .pdf
+saved results/cluster/clip/figures/macro_f1_books-nc_clip.png / .pdf

@@ -1,0 +1,39 @@
+
+=== summary ===
+ model  seeds  acc_mean  acc_std  f1_mean  f1_std
+fusion      3     84.91  0.06462    83.26 0.06959
+  late      3     84.78  0.02838    83.08 0.05642
+  sage      3     84.29  0.03194    82.65 0.03557
+
+=== significance ===
+reference   vs  accuracy_diff  accuracy_p  accuracy_cohens_d  macro_f1_diff  macro_f1_p  macro_f1_cohens_d
+   fusion late         0.1347     0.05184              2.699         0.1837     0.02546                2.9
+   fusion sage          0.621   0.0007524              12.18         0.6082   0.0009163              11.01
+
+=== per_class_f1 ===
+ class  fusion  test_nodes  late  sage
+     1   86.85       61149 86.62 86.15
+     2   84.87       29115 84.76 84.07
+     4   86.45       28447 86.37 85.81
+     3   87.64       27076 87.59 87.39
+     8   84.06       20879 83.96  83.5
+     6   78.42       12900 78.31 77.08
+     0   71.77       11037 71.38 70.96
+     9   90.68        5336 90.48  90.5
+     5   82.61        5113 82.43 82.43
+     7   79.28        2376 78.89 78.64
+
+=== efficiency ===
+ model  parameters  train_s_per_epoch  inference_us_per_node  peak_gpu_gb
+fusion      463882              54.57                  10.31        8.662
+  late      463882              51.17                  10.27        8.664
+  sage      592266              45.02                  72.52        8.672
+
+=== published_comparison ===
+ model  acc_mean best_published  gain_points  relative_improvement_pct
+fusion     84.91  MMGCN (80.58)        4.334                     5.378
+  late     84.78  MMGCN (80.58)        4.199                     5.211
+  sage     84.29  MMGCN (80.58)        3.713                     4.607
+
+saved tables in results/cluster_no_moddrop/analysis_books-nc_imagebind/
+saved results/cluster_no_moddrop/imagebind/figures/per_class_f1_books-nc_imagebind.png / .pdf

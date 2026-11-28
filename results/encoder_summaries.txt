@@ -1,0 +1,238 @@
+##### results/cluster_fashion/main/clip
+=== summary ===
+      model  seeds  acc_mean  acc_std  f1_mean  f1_std
+     fusion      3     87.66   0.1398    76.07  0.3458
+fusion-gate      3     87.67  0.07023    76.41  0.1934
+       late      3      87.4   0.1179    74.62  0.5858
+       sage      3     87.52  0.02559    73.86  0.2741
+        gcn      3     79.22   0.1395    59.62  0.4247
+        gat      3     79.32  0.06203    60.24  0.2119
+
+=== significance ===
+reference          vs  accuracy_diff  accuracy_p  accuracy_cohens_d  macro_f1_diff  macro_f1_p  macro_f1_cohens_d
+   fusion fusion-gate       -0.01023      0.9171           -0.09248        -0.3349      0.2354             -1.196
+   fusion        late         0.2546     0.07527              1.969           1.45     0.03022              3.014
+   fusion        sage         0.1318      0.2415              1.312          2.218    0.001201              7.108
+   fusion         gcn          8.432   2.004e-07              60.38          16.45   1.286e-06              42.49
+   fusion         gat           8.33   6.356e-06              77.05          15.84   2.527e-06              55.22
+
+=== per_class_f1 ===
+##### results/cluster_fashion/main/imagebind
+=== summary ===
+      model  seeds  acc_mean  acc_std  f1_mean  f1_std
+     fusion      3     88.25   0.1087    78.61  0.5122
+fusion-gate      3     88.23  0.05118    78.38  0.5709
+       late      3     88.03  0.04834    77.61  0.2102
+       sage      3     88.48  0.05799    78.77 0.03267
+        gcn      3     79.43  0.08788    60.86   0.183
+        gat      3     79.62   0.1025    61.28  0.1431
+
+=== significance ===
+reference          vs  accuracy_diff  accuracy_p  accuracy_cohens_d  macro_f1_diff  macro_f1_p  macro_f1_cohens_d
+   fusion fusion-gate        0.01705      0.8226             0.2006         0.2311      0.6296             0.4262
+   fusion        late         0.2159     0.05769              2.566          0.997      0.0618              2.547
+   fusion        sage        -0.2353     0.04438             -2.699        -0.1617      0.6395            -0.4457
+   fusion         gcn          8.819   7.759e-08               89.2          17.75   5.936e-05              46.16
+   fusion         gat          8.621   6.317e-08              81.58          17.33   0.0001115              46.08
+
+=== per_class_f1 ===
+##### results/cluster_fashion/main/t5dino
+=== summary ===
+      model  seeds  acc_mean  acc_std  f1_mean  f1_std
+     fusion      3     87.08  0.07511    74.21   0.106
+fusion-gate      3     87.09   0.1417    74.14  0.7728
+       late      3     86.38  0.06638    71.02  0.6636
+       sage      3     86.82  0.05249    72.01  0.1686
+        gcn      3     78.92  0.07331    59.24  0.6007
+        gat      3      79.1  0.05993    60.19  0.1834
+
+=== significance ===
+reference          vs  accuracy_diff  accuracy_p  accuracy_cohens_d  macro_f1_diff  macro_f1_p  macro_f1_cohens_d
+   fusion fusion-gate      -0.007955      0.9369           -0.07014        0.07551      0.8818             0.1369
+   fusion        late         0.7046   0.0002846              9.941          3.189     0.01248               6.71
+   fusion        sage         0.2682    0.009551              4.139            2.2   0.0001488              15.62
+   fusion         gcn           8.16   1.841e-08              109.9          14.97   0.0003769              34.71
+   fusion         gat          7.984    2.91e-08              117.5          14.02   6.786e-07              93.57
+
+=== per_class_f1 ===
+##### results/cluster_fashion/main/t5vit
+=== summary ===
+      model  seeds  acc_mean  acc_std  f1_mean  f1_std
+     fusion      3     87.04   0.1315     74.5  0.7745
+fusion-gate      3     87.04  0.02055     74.8  0.2846
+       late      3      86.2  0.08013    71.03  0.6217
+       sage      3     86.84  0.07812    72.15   0.358
+        gcn      3     79.01  0.07097    59.66  0.2144
+        gat      3     79.11   0.1264    60.19  0.3004
+
+=== significance ===
+reference          vs  accuracy_diff  accuracy_p  accuracy_cohens_d  macro_f1_diff  macro_f1_p  macro_f1_cohens_d
+   fusion fusion-gate       0.001136      0.9895            0.01207        -0.2975       0.584              -0.51
+   fusion        late         0.8399    0.001673              7.712          3.474    0.004337              4.947
+   fusion        sage          0.208     0.09304              1.923          2.349     0.02017              3.894
+   fusion         gcn          8.032   2.093e-06                 76          14.84   0.0004197              26.12
+   fusion         gat          7.936   1.897e-07              61.53          14.31   0.0002347              24.36
+
+=== per_class_f1 ===
+##### results/cluster_fashion/no_moddrop/clip
+=== summary ===
+ model  seeds  acc_mean  acc_std  f1_mean  f1_std
+fusion      3     87.57  0.04208    76.27  0.2475
+  late      3     87.35   0.2323    74.68   0.915
+  sage      3     87.67  0.06165     74.4   0.242
+
+=== significance ===
+reference   vs  accuracy_diff  accuracy_p  accuracy_cohens_d  macro_f1_diff  macro_f1_p  macro_f1_cohens_d
+   fusion late         0.2171      0.2447                1.3          1.584     0.08662              2.363
+   fusion sage        -0.1011     0.08745             -1.916          1.865   0.0007355               7.62
+
+=== per_class_f1 ===
+##### results/cluster_fashion/no_moddrop/imagebind
+=== summary ===
+ model  seeds  acc_mean  acc_std  f1_mean  f1_std
+fusion      3     88.08  0.05958    78.31  0.3143
+  late      3     87.88    0.084    76.97   0.145
+  sage      3     88.53  0.04604    79.43   0.657
+
+=== significance ===
+reference   vs  accuracy_diff  accuracy_p  accuracy_cohens_d  macro_f1_diff  macro_f1_p  macro_f1_cohens_d
+   fusion late         0.2057     0.03046              2.825          1.343    0.008211              5.485
+   fusion sage        -0.4501    0.000671             -8.453         -1.117     0.08018              -2.17
+
+=== per_class_f1 ===
+##### results/cluster_fashion/no_moddrop/t5dino
+=== summary ===
+ model  seeds  acc_mean  acc_std  f1_mean  f1_std
+fusion      3     87.15  0.08275    75.45  0.3478
+  late      3     86.44  0.09227    72.87  0.5383
+  sage      3     86.93   0.1246    72.07  0.4131
+
+=== significance ===
+reference   vs  accuracy_diff  accuracy_p  accuracy_cohens_d  macro_f1_diff  macro_f1_p  macro_f1_cohens_d
+   fusion late         0.7069   0.0006242              8.066          2.577    0.003908              5.687
+   fusion sage         0.2159     0.07619              2.041          3.385   0.0004752              8.865
+
+=== per_class_f1 ===
+##### results/cluster_fashion/no_moddrop/t5vit
+=== summary ===
+ model  seeds  acc_mean  acc_std  f1_mean  f1_std
+fusion      3     86.96  0.06998    75.27  0.4882
+  late      3     86.26   0.2274    72.38  0.9907
+  sage      3     86.91   0.0681    72.55  0.1804
+
+=== significance ===
+reference   vs  accuracy_diff  accuracy_p  accuracy_cohens_d  macro_f1_diff  macro_f1_p  macro_f1_cohens_d
+   fusion late         0.7012     0.02509              4.167          2.887      0.0214              3.697
+   fusion sage        0.05228      0.4063             0.7571           2.72    0.005382              7.391
+
+=== per_class_f1 ===
+##### results/cluster/clip
+=== summary ===
+      model  seeds  acc_mean  acc_std  f1_mean  f1_std
+     fusion      3     86.02  0.05555    84.54 0.06942
+fusion-gate      3     86.03   0.0428    84.56 0.03557
+       late      3     85.35  0.04432    83.75 0.01533
+       sage      3     85.77 0.008547    84.29 0.04295
+        gcn      3     80.68   0.1015    79.18  0.2457
+        gat      3     82.72   0.1111    80.94  0.1002
+
+=== significance ===
+reference          vs  accuracy_diff  accuracy_p  accuracy_cohens_d  macro_f1_diff  macro_f1_p  macro_f1_cohens_d
+   fusion fusion-gate       -0.01098      0.8005            -0.2214       -0.02151      0.6658            -0.3899
+   fusion        late         0.6767   0.0001099              13.47         0.7867    0.001742              15.65
+   fusion        sage         0.2543      0.0139              6.399         0.2512    0.009801              4.352
+   fusion         gcn          5.345   3.062e-06               65.3          5.358   0.0003022              29.67
+   fusion         gat          3.301   2.689e-05              37.57          3.595   3.136e-06               41.7
+
+=== per_class_f1 ===
+##### results/cluster/imagebind
+=== summary ===
+ model  seeds  acc_mean  acc_std  f1_mean  f1_std
+fusion      3     84.84  0.01492    83.19 0.04589
+  late      3      84.7  0.03647    82.97 0.05091
+  sage      3     84.02  0.03549    82.43 0.03021
+
+=== significance ===
+reference   vs  accuracy_diff  accuracy_p  accuracy_cohens_d  macro_f1_diff  macro_f1_p  macro_f1_cohens_d
+   fusion late         0.1388     0.01254              4.981         0.2184    0.005425              4.507
+   fusion sage         0.8214    0.000103              30.18         0.7542   5.882e-05              19.41
+
+=== per_class_f1 ===
+##### results/cluster/t5dino
+=== summary ===
+ model  seeds  acc_mean  acc_std  f1_mean  f1_std
+fusion      3     85.26  0.02088    83.66 0.04204
+  late      3     84.44  0.03629    82.79 0.04053
+  sage      3     84.68  0.06561    83.02 0.09237
+
+=== significance ===
+reference   vs  accuracy_diff  accuracy_p  accuracy_cohens_d  macro_f1_diff  macro_f1_p  macro_f1_cohens_d
+   fusion late         0.8208   3.395e-05              27.72         0.8625   1.403e-05              20.89
+   fusion sage          0.584    0.002078              11.99         0.6348    0.002297              8.846
+
+=== per_class_f1 ===
+##### results/cluster/t5vit
+=== summary ===
+ model  seeds  acc_mean  acc_std  f1_mean  f1_std
+fusion      3     85.19  0.06666    83.53 0.07678
+  late      3     84.34 0.008007    82.56 0.03601
+  sage      3     84.53  0.04939    82.85 0.03532
+
+=== significance ===
+reference   vs  accuracy_diff  accuracy_p  accuracy_cohens_d  macro_f1_diff  macro_f1_p  macro_f1_cohens_d
+   fusion late         0.8471    0.001814              17.84         0.9664   0.0003981              16.12
+   fusion sage          0.659   0.0002649              11.23         0.6835    0.001101              11.44
+
+=== per_class_f1 ===
+##### results/cluster_no_moddrop/clip
+=== summary ===
+ model  seeds  acc_mean  acc_std  f1_mean  f1_std
+fusion      3     86.13  0.01794    84.62 0.03844
+  late      3     85.47  0.04401    83.85  0.0589
+  sage      3     85.91  0.07171    84.45  0.1182
+
+=== significance ===
+reference   vs  accuracy_diff  accuracy_p  accuracy_cohens_d  macro_f1_diff  macro_f1_p  macro_f1_cohens_d
+   fusion late         0.6617   0.0003539              19.69         0.7646   0.0001357              15.37
+   fusion sage         0.2181     0.02821              4.172         0.1698      0.1196              1.932
+
+=== per_class_f1 ===
+##### results/cluster_no_moddrop/imagebind
+=== summary ===
+ model  seeds  acc_mean  acc_std  f1_mean  f1_std
+fusion      3     84.91  0.06462    83.26 0.06959
+  late      3     84.78  0.02838    83.08 0.05642
+  sage      3     84.29  0.03194    82.65 0.03557
+
+=== significance ===
+reference   vs  accuracy_diff  accuracy_p  accuracy_cohens_d  macro_f1_diff  macro_f1_p  macro_f1_cohens_d
+   fusion late         0.1347     0.05184              2.699         0.1837     0.02546                2.9
+   fusion sage          0.621   0.0007524              12.18         0.6082   0.0009163              11.01
+
+=== per_class_f1 ===
+##### results/cluster_no_moddrop/t5dino
+=== summary ===
+ model  seeds  acc_mean  acc_std  f1_mean  f1_std
+fusion      3      85.4  0.07359     83.8  0.0738
+  late      3     84.58  0.02771    82.84  0.0266
+  sage      3      84.9  0.04866    83.28 0.03746
+
+=== significance ===
+reference   vs  accuracy_diff  accuracy_p  accuracy_cohens_d  macro_f1_diff  macro_f1_p  macro_f1_cohens_d
+   fusion late         0.8191   0.0009186              14.73         0.9535   0.0006865              17.19
+   fusion sage         0.4991    0.001197                  8         0.5163    0.001784              8.821
+
+=== per_class_f1 ===
+##### results/cluster_no_moddrop/t5vit
+=== summary ===
+ model  seeds  acc_mean  acc_std  f1_mean  f1_std
+fusion      3     85.31  0.02065    83.63 0.03276
+  late      3     84.46  0.04872    82.65 0.01777
+  sage      3     84.79    0.049     83.1 0.04301
+
+=== significance ===
+reference   vs  accuracy_diff  accuracy_p  accuracy_cohens_d  macro_f1_diff  macro_f1_p  macro_f1_cohens_d
+   fusion late         0.8496    0.000215              22.71         0.9791   1.836e-05              37.15
+   fusion sage         0.5165    0.000841              13.74         0.5318   0.0001114              13.91
+
+=== per_class_f1 ===
