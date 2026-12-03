@@ -24,8 +24,8 @@ from src.plots import plot_per_class_f1
 def main() -> None:
     """Load the saved runs, compute every table, print them and save them to disk."""
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--dataset", default="ele-fashion", choices=["ele-fashion", "books-nc"])
-    p.add_argument("--feature", default="clip", choices=["clip", "imagebind", "t5vit", "t5dino"])
+    p.add_argument("--dataset", default="ele-fashion", choices=["ele-fashion", "books-nc", "movies", "toys", "grocery", "reddit-s", "reddit-m"])
+    p.add_argument("--feature", default="clip", choices=["clip", "imagebind", "t5vit", "t5dino", "llama-clip", "qwen2vl", "roberta-convnext"])
     p.add_argument("--reference", default="fusion", help="model compared against all others in the t-tests")
     p.add_argument("--results", default="results/results.json")
     p.add_argument("--figures-dir", default="figures")

@@ -31,8 +31,8 @@ def parse_args() -> argparse.Namespace:
     """Read the command-line options; anything not given keeps its value from Config."""
     d = Config()
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--dataset", default=d.dataset, choices=["ele-fashion", "books-nc"])
-    p.add_argument("--feature", default=d.feature, choices=["clip", "imagebind", "t5vit", "t5dino"])
+    p.add_argument("--dataset", default=d.dataset, choices=["ele-fashion", "books-nc", "movies", "toys", "grocery", "reddit-s", "reddit-m"])
+    p.add_argument("--feature", default=d.feature, choices=["clip", "imagebind", "t5vit", "t5dino", "llama-clip", "qwen2vl", "roberta-convnext"])
     p.add_argument("--models", nargs="+", default=["fusion", "sage"], choices=MODEL_NAMES)
     p.add_argument("--seeds", nargs="+", type=int, default=d.seeds)
     p.add_argument("--epochs", type=int, default=d.epochs)
