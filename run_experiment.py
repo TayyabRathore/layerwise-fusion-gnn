@@ -13,6 +13,7 @@
 #------------------------------------------------------------------------------#
 """Command-line entry point for training and evaluation."""
 import argparse
+import json
 import os
 
 import numpy as np
@@ -39,6 +40,13 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--num-neighbors", type=int, default=d.num_neighbors)
     p.add_argument("--batch-size", type=int, default=d.batch_size)
     p.add_argument("--hidden-dim", type=int, default=d.hidden_dim)
+    p.add_argument("--num-layers", type=int, default=d.num_layers)
+    p.add_argument("--lr", type=float, default=d.lr)
+    p.add_argument("--dropout", type=float, default=d.dropout)
+    p.add_argument("--weight-decay", type=float, default=d.weight_decay)
+    p.add_argument("--tuned-from", default=None,
+                   help="sweep file from run_sweep.py: train its best configuration (one model only); "
+                        "its values replace the matching options above")
     p.add_argument("--modality-dropout", type=float, default=d.modality_dropout)
     p.add_argument("--edge-dropout", type=float, default=d.edge_dropout)
     p.add_argument("--class-weighted-loss", action="store_true")
@@ -54,11 +62,26 @@ def parse_args() -> argparse.Namespace:
 def make_config(a: argparse.Namespace) -> Config:
     """Build the Config for this run from the command-line options."""
     cfg = Config(dataset=a.dataset, feature=a.feature, epochs=a.epochs, num_neighbors=a.num_neighbors,
-                 batch_size=a.batch_size, hidden_dim=a.hidden_dim, modality_dropout=a.modality_dropout,
+                 batch_size=a.batch_size, hidden_dim=a.hidden_dim, num_layers=a.num_layers, lr=a.lr,
+                 dropout=a.dropout, weight_decay=a.weight_decay, modality_dropout=a.modality_dropout,
                  edge_dropout=a.edge_dropout, class_weighted_loss=a.class_weighted_loss,
                  use_layer_norm=not a.no_layer_norm, fp16_features=a.fp16, data_dir=a.data_dir,
                  results_dir=a.results_dir, figures_dir=a.figures_dir, seeds=a.seeds,
                  device="cuda" if torch.cuda.is_available() else "cpu")
+    if a.tuned_from:                                           # best configuration of a sweep
+        with open(a.tuned_from) as f:
+            sweep = json.load(f)
+        meta = sweep["meta"]
+        if len(a.models) != 1 or meta["model"] != a.models[0] \
+                or meta["dataset"] != a.dataset or meta["feature"] != a.feature:
+            raise SystemExit(f"--tuned-from {a.tuned_from} is for {meta['model']} on "
+                             f"{meta['dataset']}/{meta['feature']}: run it with exactly that model and data")
+        if "best" not in sweep:
+            raise SystemExit(f"{a.tuned_from} has no 'best' entry yet: the sweep has not finished")
+        for k, v in sweep["best"]["params"].items():
+            setattr(cfg, k, v)
+        print(f"tuned configuration ({sweep['best']['trial']}, val acc {sweep['best']['val_acc']:.4f}): "
+              f"{sweep['best']['params']}")
     if a.quick:
         cfg.epochs, cfg.seeds = 2, [0]
     return cfg
