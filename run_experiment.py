@@ -99,7 +99,8 @@ def main() -> None:
                 continue
             print(f"[run ] {key}")
             torch.manual_seed(seed)                            # identical initial weights per seed
-            model = build_model(model_name, in_dim, data.text_dim, data.num_classes, cfg).to(cfg.device)
+            model = build_model(model_name, in_dim, data.text_dim, data.num_classes, cfg,
+                                graph=data.graph).to(cfg.device)
             trained = train_model(model, data, cfg, seed)
             model.load_state_dict(trained["best_state"])       # best-validation weights
             test = evaluate_on_test(model, data, cfg)          # test set used once

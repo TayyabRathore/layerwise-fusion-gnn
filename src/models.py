@@ -6,16 +6,21 @@
 #   fusion-gate  same, with a learned gate instead of the average (ablation)    #
 #   late         same two streams, fused only at the output (late fusion)       #
 #   sage, gcn, gat   early fusion: one GNN on the concatenated features         #
+#   mmgcn, mgat  published late-fusion multimodal GNNs, ported from the         #
+#                MM-Graph node-classification code (see MultimodalBaselineGNN)  #
 # Author: Tayyab Ur Rehman Rathore                                              #
 #------------------------------------------------------------------------------#
 """Model definitions."""
+import dgl
+import dgl.function as fn
 import dgl.nn as dglnn
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
 from dgl.dataloading import DataLoader, MultiLayerFullNeighborSampler
+from dgl.nn.functional import edge_softmax
 
-MODEL_NAMES = ("fusion", "fusion-gate", "late", "sage", "gcn", "gat")
+MODEL_NAMES = ("fusion", "fusion-gate", "late", "sage", "gcn", "gat", "mmgcn", "mgat")
 
 
 def _full_neighbor_loader(g, device, batch_size: int):
@@ -231,14 +236,165 @@ class EarlyFusionGNN(nn.Module):
         return scores
 
 
-def build_model(name: str, in_dim: int, text_dim: int, num_classes: int, cfg) -> nn.Module:
+class MultimodalBaselineGNN(nn.Module):
+    """MMGCN and MGAT for node classification, ported from the MM-Graph benchmark code.
+
+    Both are late-fusion models: one GNN stream per modality, the two stream
+    outputs averaged only at the end, then a 3-layer MLP head. Per layer l and
+    modality m (MM-Graph's MMGCN/MGAT ``GCN``/``GNN`` modules):
+
+        h      = LeakyReLU(conv_l(x))                      message passing
+        x_hat  = LeakyReLU(W_l x) + id_embedding           self path + node id
+        x_next = LeakyReLU(G_l h + x_hat)
+
+    ``conv`` is a mean of linearly transformed neighbors (MMGCN), or a gated
+    attention (MGAT): inner product <x_i, LeakyReLU(x_j)>, gated by
+    sigmoid(deg_j^-1/2 * inner), softmax over each node's neighbors, summed,
+    plus a bias, then L2-normalized. MMGCN reads out the last layer; MGAT
+    concatenates all layers.
+
+    Changes from the MM-Graph code, all needed to run it fairly in our pipeline:
+      * the output size is the dataset's number of classes (hard-coded 12 there);
+      * the node-id embedding is a trained ``nn.Embedding`` (MM-Graph's MMGCN
+        created a plain tensor that was never trained; its MGAT already used
+        ``nn.Embedding``);
+      * MGAT's third layer has its own weights (MM-Graph reused layer 2's);
+      * both modalities are projected to ``hidden_dim`` first (MM-Graph used
+        256 for images and the raw width for MMGCN's text, which for 4096-wide
+        LLM features would cost tens of millions of parameters);
+      * text and image are split at ``text_dim``, not at half the width;
+      * training uses our neighbor sampler, schedule and dropout, like every model.
+    """
+
+    def __init__(self, in_dim: int, text_dim: int, hidden_dim: int, num_classes: int, num_nodes: int,
+                 degrees: torch.Tensor, num_layers: int = 3, dropout: float = 0.5, kind: str = "mmgcn",
+                 use_id_embedding: bool = True):
+        """Create the model.
+
+        Args:
+            in_dim: total feature width (text + image); ``text_dim``: width of the text part.
+            hidden_dim: size d of every representation.
+            num_classes: number of output classes.
+            num_nodes: number of nodes (size of the node-id embedding).
+            degrees: degree of every node in the full graph (MGAT's normalization).
+            num_layers: number of message-passing layers.
+            dropout: dropout probability after each layer.
+            kind: ``"mmgcn"`` or ``"mgat"``.
+            use_id_embedding: add a trained per-node embedding at every layer, as published.
+        """
+        super().__init__()
+        assert kind in ("mmgcn", "mgat")
+        self.kind, self.text_dim, self.num_layers = kind, text_dim, num_layers
+        self.hidden_dim, self.num_classes = hidden_dim, num_classes
+        d, L = hidden_dim, num_layers
+        self.proj = nn.ModuleList([nn.Linear(text_dim, d), nn.Linear(in_dim - text_dim, d)])
+        # per modality m and layer l: conv weight, self-path weight, combination weight
+        self.conv_w = nn.ModuleList(nn.ModuleList(nn.Linear(d, d, bias=False) for _ in range(L)) for _ in range(2))
+        self.self_w = nn.ModuleList(nn.ModuleList(nn.Linear(d, d) for _ in range(L)) for _ in range(2))
+        self.comb_w = nn.ModuleList(nn.ModuleList(nn.Linear(d, d) for _ in range(L)) for _ in range(2))
+        if kind == "mgat":
+            self.att_bias = nn.ParameterList(nn.Parameter(torch.zeros(d)) for _ in range(2 * L))
+        self.id_emb = nn.Embedding(num_nodes, d) if use_id_embedding else None
+        if self.id_emb is not None:
+            nn.init.xavier_normal_(self.id_emb.weight)
+        self.register_buffer("deg", degrees.float().clamp(min=1))
+        self.dropout = nn.Dropout(dropout)
+        out_dim = d * L if kind == "mgat" else d
+        self.head = nn.Sequential(nn.Linear(out_dim, d), nn.ReLU(), nn.Linear(d, d), nn.ReLU(), nn.Linear(d, num_classes))
+
+    def inputs(self, x: torch.Tensor):
+        """Project text and image to ``hidden_dim`` and L2-normalize them (tanh first for MGAT)."""
+        out = []
+        for m, part in enumerate((x[:, :self.text_dim], x[:, self.text_dim:])):
+            z = self.proj[m](part)
+            if self.kind == "mgat":
+                z = torch.tanh(z)
+            out.append(F.normalize(z, dim=1))
+        return out
+
+    def conv(self, m: int, l: int, block, h_src: torch.Tensor) -> torch.Tensor:
+        """Message passing of modality ``m`` at layer ``l`` (MMGCN mean or MGAT gated attention)."""
+        z = self.conv_w[m][l](h_src)
+        with block.local_scope():
+            block.srcdata["z"] = z
+            if self.kind == "mmgcn":
+                block.update_all(fn.copy_u("z", "msg"), fn.mean("msg", "h"))
+                return block.dstdata["h"]
+            block.dstdata["zd"] = z[:block.num_dst_nodes()]
+            block.srcdata["dinv"] = self.deg[block.srcdata[dgl.NID]].pow(-0.5)
+            block.apply_edges(lambda e: {"inner": (e.dst["zd"] * F.leaky_relu(e.src["z"])).sum(-1),
+                                         "dinv": e.src["dinv"]})
+            inner = block.edata["inner"]
+            score = inner * torch.sigmoid(block.edata["dinv"] * inner)       # gate
+            block.edata["a"] = edge_softmax(block, score).unsqueeze(1)       # attention over neighbors
+            block.update_all(fn.u_mul_e("z", "a", "msg"), fn.sum("msg", "h"))
+            return F.normalize(block.dstdata["h"] + self.att_bias[m * self.num_layers + l], dim=1)
+
+    def layer(self, l: int, block, hs):
+        """One layer for both modality streams; returns the destination nodes' representations."""
+        n_dst = block.num_dst_nodes()
+        idv = self.id_emb(block.dstdata[dgl.NID]) if self.id_emb is not None else 0.0
+        out = []
+        for m in (0, 1):
+            h = F.leaky_relu(self.conv(m, l, block, hs[m]))
+            x_hat = F.leaky_relu(self.self_w[m][l](hs[m][:n_dst])) + idv
+            out.append(self.dropout(F.leaky_relu(self.comb_w[m][l](h) + x_hat)))
+        return out
+
+    def readout(self, per_layer, n: int) -> torch.Tensor:
+        """Late fusion: average the two streams (MGAT: all layers concatenated), then the MLP head."""
+        if self.kind == "mgat":
+            t = torch.cat([o[0][:n] for o in per_layer], dim=1)
+            i = torch.cat([o[1][:n] for o in per_layer], dim=1)
+        else:
+            t, i = per_layer[-1][0][:n], per_layer[-1][1][:n]
+        return self.head((t + i) / 2)
+
+    def forward(self, blocks, x: torch.Tensor) -> torch.Tensor:
+        """Class scores of the target nodes of a sampled mini-batch."""
+        hs, per_layer = self.inputs(x.float()), []
+        for l, block in enumerate(blocks):
+            hs = self.layer(l, block, hs)
+            per_layer.append(hs)
+        # the last block's destination nodes come first in every earlier layer's output
+        return self.readout(per_layer, blocks[-1].num_dst_nodes())
+
+    @torch.no_grad()
+    def inference(self, g, device, batch_size: int) -> torch.Tensor:
+        """Class scores of ALL nodes using full neighborhoods, one layer at a time."""
+        feat, n, d = g.ndata["feat"], g.num_nodes(), self.hidden_dim
+        hs = [torch.empty(n, d), torch.empty(n, d)]
+        for s in range(0, n, 65536):
+            parts = self.inputs(feat[s:s + 65536].to(device).float())
+            hs[0][s:s + 65536], hs[1][s:s + 65536] = parts[0].cpu(), parts[1].cpu()
+        loader = _full_neighbor_loader(g, device, batch_size)
+        per_layer = []
+        for l in range(self.num_layers):
+            new = [torch.empty(n, d), torch.empty(n, d)]
+            dev = [hs[0].to(device), hs[1].to(device)]
+            for input_nodes, output_nodes, blocks in loader:
+                o = self.layer(l, blocks[0], [dev[0][input_nodes], dev[1][input_nodes]])
+                new[0][output_nodes.cpu()], new[1][output_nodes.cpu()] = o[0].cpu(), o[1].cpu()
+            hs = new
+            per_layer.append(new)
+            del dev
+        scores = torch.empty(n, self.num_classes)
+        for s in range(0, n, 65536):
+            chunk = [[o[0][s:s + 65536].to(device), o[1][s:s + 65536].to(device)] for o in per_layer]
+            scores[s:s + 65536] = self.readout(chunk, chunk[0][0].shape[0]).cpu()
+        return scores
+
+
+def build_model(name: str, in_dim: int, text_dim: int, num_classes: int, cfg, graph=None) -> nn.Module:
     """Create a model by name with the shared settings from the configuration.
 
     Args:
         name: one of ``MODEL_NAMES``.
-        in_dim: feature width; ``text_dim``: width of its text half.
+        in_dim: feature width; ``text_dim``: width of its text part.
         num_classes: number of output classes.
         cfg: :class:`src.config.Config`.
+        graph: the dataset's graph; needed by ``mmgcn`` and ``mgat`` (node count
+            for the id embedding, degrees for MGAT).
     """
     common = dict(hidden_dim=cfg.hidden_dim, num_classes=num_classes, num_layers=cfg.num_layers,
                   dropout=cfg.dropout, use_layer_norm=cfg.use_layer_norm)
@@ -247,6 +403,12 @@ def build_model(name: str, in_dim: int, text_dim: int, num_classes: int, cfg) ->
         return LayerwiseFusionGNN(in_dim, text_dim, fusion=fusion, **common)
     if name in ("sage", "gcn", "gat"):
         return EarlyFusionGNN(in_dim, conv=name, gat_heads=cfg.gat_heads, **common)
+    if name in ("mmgcn", "mgat"):
+        if graph is None:
+            raise ValueError(f"model '{name}' needs the graph (pass graph=data.graph)")
+        return MultimodalBaselineGNN(in_dim, text_dim, cfg.hidden_dim, num_classes, graph.num_nodes(),
+                                     graph.in_degrees(), num_layers=cfg.num_layers, dropout=cfg.dropout,
+                                     kind=name, use_id_embedding=getattr(cfg, "id_embedding", True))
     raise ValueError(f"unknown model '{name}', choose from {MODEL_NAMES}")
 
 
