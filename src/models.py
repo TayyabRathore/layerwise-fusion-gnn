@@ -20,7 +20,13 @@ import torch.nn.functional as F
 from dgl.dataloading import DataLoader, MultiLayerFullNeighborSampler
 from dgl.nn.functional import edge_softmax
 
-MODEL_NAMES = ("fusion", "fusion-gate", "late", "sage", "gcn", "gat", "mmgcn", "mgat")
+MODEL_NAMES = ("fusion", "fusion-gate", "late", "sage", "gcn", "gat", "mmgcn", "mgat",
+               "mmgcn-noid", "mgat-noid", "fusion-id")
+# Node-id embedding variants (a fairness control; see MultimodalBaselineGNN):
+#   mmgcn / mgat            as published: a trained per-node embedding at every layer
+#   mmgcn-noid / mgat-noid  the same models without it (architecture vs. architecture)
+#   fusion-id               the proposed model WITH a per-node embedding, to measure
+#                           how much of any gain comes from the embedding itself
 
 
 def _full_neighbor_loader(g, device, batch_size: int):
@@ -54,7 +60,7 @@ class LayerwiseFusionGNN(nn.Module):
 
     def __init__(self, in_dim: int, text_dim: int, hidden_dim: int, num_classes: int,
                  num_layers: int = 3, dropout: float = 0.5, fusion: str = "mean",
-                 use_layer_norm: bool = True):
+                 use_layer_norm: bool = True, num_nodes: int = None):
         """Create the model.
 
         Args:
@@ -67,9 +73,14 @@ class LayerwiseFusionGNN(nn.Module):
             fusion: ``"mean"`` (average of the streams), ``"gate"`` (learned
                 per-dimension gate) or ``"none"`` (late fusion).
             use_layer_norm: apply LayerNorm after every layer.
+            num_nodes: if given, add a trained per-node id embedding to both streams
+                after the projection (the ``fusion-id`` control); ``None`` = no embedding.
         """
         super().__init__()
         assert fusion in ("mean", "gate", "none")
+        self.id_emb = nn.Embedding(num_nodes, hidden_dim) if num_nodes else None
+        if self.id_emb is not None:
+            nn.init.xavier_normal_(self.id_emb.weight)
         self.text_dim, self.fusion, self.num_layers = text_dim, fusion, num_layers
         self.hidden_dim, self.num_classes = hidden_dim, num_classes
 
@@ -130,6 +141,9 @@ class LayerwiseFusionGNN(nn.Module):
         x = x.float()                                         # features may be stored as fp16
         h_txt = self.proj_txt(x[:, :self.text_dim])           # Eq. (1)
         h_img = self.proj_img(x[:, self.text_dim:])
+        if self.id_emb is not None:                           # fusion-id control only
+            idv = self.id_emb(blocks[0].srcdata[dgl.NID])
+            h_txt, h_img = h_txt + idv, h_img + idv
         for l, block in enumerate(blocks):
             h_txt, h_img = self.layer(l, block, h_txt, h_img)
         return self.classifier(torch.cat([h_txt, h_img], dim=1))   # Eq. (5)
@@ -146,8 +160,11 @@ class LayerwiseFusionGNN(nn.Module):
         h_img = torch.empty(n, self.hidden_dim)
         for s in range(0, n, 65536):                          # projection in chunks
             x = feat[s:s + 65536].to(device).float()
-            h_txt[s:s + 65536] = self.proj_txt(x[:, :self.text_dim]).cpu()
-            h_img[s:s + 65536] = self.proj_img(x[:, self.text_dim:]).cpu()
+            t, i = self.proj_txt(x[:, :self.text_dim]), self.proj_img(x[:, self.text_dim:])
+            if self.id_emb is not None:                       # node ids of this chunk are s .. s+len-1
+                idv = self.id_emb(torch.arange(s, s + x.shape[0], device=device))
+                t, i = t + idv, i + idv
+            h_txt[s:s + 65536], h_img[s:s + 65536] = t.cpu(), i.cpu()
         loader = _full_neighbor_loader(g, device, batch_size)
         for l in range(self.num_layers):
             new_txt, new_img = torch.empty(n, self.hidden_dim), torch.empty(n, self.hidden_dim)
@@ -398,17 +415,19 @@ def build_model(name: str, in_dim: int, text_dim: int, num_classes: int, cfg, gr
     """
     common = dict(hidden_dim=cfg.hidden_dim, num_classes=num_classes, num_layers=cfg.num_layers,
                   dropout=cfg.dropout, use_layer_norm=cfg.use_layer_norm)
-    if name in ("fusion", "fusion-gate", "late"):
-        fusion = {"fusion": "mean", "fusion-gate": "gate", "late": "none"}[name]
-        return LayerwiseFusionGNN(in_dim, text_dim, fusion=fusion, **common)
+    needs_graph = name in ("fusion-id", "mmgcn", "mgat", "mmgcn-noid", "mgat-noid")
+    if needs_graph and graph is None:
+        raise ValueError(f"model '{name}' needs the graph (pass graph=data.graph)")
+    if name in ("fusion", "fusion-gate", "late", "fusion-id"):
+        fusion = {"fusion": "mean", "fusion-gate": "gate", "late": "none", "fusion-id": "mean"}[name]
+        num_nodes = graph.num_nodes() if name == "fusion-id" else None
+        return LayerwiseFusionGNN(in_dim, text_dim, fusion=fusion, num_nodes=num_nodes, **common)
     if name in ("sage", "gcn", "gat"):
         return EarlyFusionGNN(in_dim, conv=name, gat_heads=cfg.gat_heads, **common)
-    if name in ("mmgcn", "mgat"):
-        if graph is None:
-            raise ValueError(f"model '{name}' needs the graph (pass graph=data.graph)")
+    if name in ("mmgcn", "mgat", "mmgcn-noid", "mgat-noid"):
         return MultimodalBaselineGNN(in_dim, text_dim, cfg.hidden_dim, num_classes, graph.num_nodes(),
                                      graph.in_degrees(), num_layers=cfg.num_layers, dropout=cfg.dropout,
-                                     kind=name, use_id_embedding=getattr(cfg, "id_embedding", True))
+                                     kind=name.split("-")[0], use_id_embedding=not name.endswith("-noid"))
     raise ValueError(f"unknown model '{name}', choose from {MODEL_NAMES}")
 
 
