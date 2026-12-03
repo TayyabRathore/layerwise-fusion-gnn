@@ -1,15 +1,18 @@
 #------------------------------------------------------------------------------#
-# data.py -- loading, validating, cleaning and preprocessing the MM-Graph       #
-# node-classification datasets (Ele-Fashion and Goodreads-NC).                  #
+# data.py -- loading, validating, cleaning and preprocessing the node-          #
+# classification datasets: MM-Graph (Ele-Fashion, Goodreads-NC) and MAGB        #
+# (Movies, Toys, Grocery, Reddit-S, Reddit-M; converted with                    #
+# scripts/convert_magb.py into the same file layout).                           #
 #                                                                              #
 # Pipeline (Fig. 6 of the report, steps 1-4):                                   #
 #   1. load the raw benchmark files                                             #
 #   2. validate them (splits disjoint, labels valid, features finite, ...)      #
 #   3. clean the graph (remove self-loops and duplicate edges, undirected)      #
-#   4. preprocess features (L2-normalize the text and image halves separately)  #
+#   4. preprocess features (L2-normalize the text and image parts separately)   #
 # Author: Tayyab Ur Rehman Rathore                                              #
 #------------------------------------------------------------------------------#
 """Dataset loading, validation, cleaning and preprocessing."""
+import json
 import os
 from typing import Dict, List, NamedTuple
 
@@ -21,13 +24,19 @@ import torch.nn.functional as F
 from .config import Config
 
 # Feature file of each encoder pair. Every file stores, per node, the text
-# embedding followed by the image embedding (text half first).
+# embedding followed by the image embedding (text part first).
+#   MM-Graph pairs: text and image parts have equal width.
+#   MAGB pairs: widths differ; the text width is stored in feature_dims.json.
 FEATURE_FILES = {
     "clip": "clip_feat.pt",
     "imagebind": "imagebind_feat.pt",
     "t5vit": "t5vit_feat.pt",
     "t5dino": "t5dino_feat.pt",
+    "llama-clip": "llama-clip_feat.pt",               # Llama 3.1 8B + CLIP ViT-L/14
+    "qwen2vl": "qwen2vl_feat.pt",                     # Qwen2-VL 7B text + visual
+    "roberta-convnext": "roberta-convnext_feat.pt",   # RoBERTa-base + ConvNeXt-V2
 }
+DATASETS = ("ele-fashion", "books-nc", "movies", "toys", "grocery", "reddit-s", "reddit-m")
 SPLIT_KEYS = ("train_idx", "val_idx", "test_idx")
 
 
@@ -38,7 +47,7 @@ class GraphData(NamedTuple):
         graph: DGL graph on the target device with node data ``feat`` and ``label``.
         splits: node ids of the train / validation / test sets (on the device).
         num_classes: number of classes among labeled nodes.
-        text_dim: width of the text half of each feature vector.
+        text_dim: width of the text part of each feature vector.
     """
     graph: dgl.DGLGraph
     splits: Dict[str, torch.Tensor]
@@ -54,17 +63,40 @@ def _to_numpy(x) -> np.ndarray:
     return np.asarray(x)
 
 
+def text_width(root: str, feature: str, total_dim: int) -> int:
+    """Width of the text part of a feature file.
+
+    Read from ``feature_dims.json`` when the dataset folder has one (MAGB),
+    otherwise half of the feature width (MM-Graph, equal halves).
+
+    Args:
+        root: dataset folder.
+        feature: encoder pair.
+        total_dim: width of the whole feature vector.
+
+    Returns:
+        The number of leading columns that hold the text embedding.
+    """
+    path = os.path.join(root, "feature_dims.json")
+    if os.path.exists(path):
+        with open(path) as f:
+            dims = json.load(f)
+        if feature in dims:
+            return int(dims[feature])
+    return total_dim // 2
+
+
 def load_raw(data_dir: str, name: str, feature: str) -> Dict[str, np.ndarray]:
     """Load the raw benchmark files of one dataset, without any cleaning.
 
     Args:
         data_dir: folder containing the dataset folders.
-        name: dataset folder name, ``"ele-fashion"`` or ``"books-nc"``.
+        name: dataset folder name, one of ``DATASETS``.
         feature: encoder pair, one of the keys of ``FEATURE_FILES``.
 
     Returns:
-        A dict with ``edges`` (E x 2), ``labels`` (N), the three split arrays
-        and ``feat`` (N x D, float32).
+        A dict with ``edges`` (E x 2), ``labels`` (N), the three split arrays,
+        ``feat`` (N x D, float32) and ``text_dim`` (int).
     """
     root = os.path.join(data_dir, name)
     edges = _to_numpy(torch.load(os.path.join(root, "nc_edges-nodeid.pt"))).astype(np.int64)
@@ -73,7 +105,8 @@ def load_raw(data_dir: str, name: str, feature: str) -> Dict[str, np.ndarray]:
     labels = _to_numpy(torch.load(os.path.join(root, "labels-w-missing.pt"))).astype(np.int64)
     split = torch.load(os.path.join(root, "split.pt"))
     feat = _to_numpy(torch.load(os.path.join(root, FEATURE_FILES[feature]), map_location="cpu"))
-    raw = {"edges": edges, "labels": labels, "feat": feat.astype(np.float32)}
+    raw = {"edges": edges, "labels": labels, "feat": feat.astype(np.float32),
+           "text_dim": text_width(root, feature, feat.shape[1])}
     for k in SPLIT_KEYS:
         raw[k] = _to_numpy(split[k]).astype(np.int64)
     return raw
@@ -84,7 +117,8 @@ def validate(raw: Dict[str, np.ndarray]) -> List[dict]:
 
     Checks that the splits are mutually exclusive and valid, that every split
     node is labeled, that edges point to existing nodes, and that the features
-    contain no NaN, infinite or all-zero vectors.
+    contain no NaN, infinite or all-zero vectors. It also reports classes that
+    are missing from a split (possible with MAGB's non-stratified split).
 
     Args:
         raw: output of :func:`load_raw`.
@@ -111,6 +145,12 @@ def validate(raw: Dict[str, np.ndarray]) -> List[dict]:
     add("split ratio train/val/test (%)", "/".join(f"{100 * len(s) / len(idx):.0f}" for s in (tr, va, te)))
     add("nodes outside all splits (not used for training/evaluation)", int(n - len(np.unique(idx))))
 
+    # classes: every class seen in training must be present in validation and test
+    train_classes = set(np.unique(raw["labels"][tr]).tolist())
+    for split_name, s in (("validation", va), ("test", te)):
+        missing = sorted(train_classes - set(np.unique(raw["labels"][s]).tolist()))
+        add(f"training classes missing from {split_name}", missing if missing else "none")
+
     # edges: valid endpoints, self-loops, duplicates
     u, v = raw["edges"][:, 0], raw["edges"][:, 1]
     bad = int(((u < 0) | (u >= n) | (v < 0) | (v >= n)).sum())
@@ -120,11 +160,12 @@ def validate(raw: Dict[str, np.ndarray]) -> List[dict]:
 
     # features: shape and finite values
     x = raw["feat"]
+    t = int(raw.get("text_dim", x.shape[1] // 2))
     add("feature rows equal number of nodes", f"{x.shape[0]} x {x.shape[1]}", x.shape[0] == n)
+    add("text / image width", f"{t} / {x.shape[1] - t}", 0 < t < x.shape[1])
     bad_vals = int((~np.isfinite(x)).sum())
     add("NaN or infinite feature values", bad_vals, bad_vals == 0)
-    half = x.shape[1] // 2
-    zeros = int((np.abs(x[:, :half]).sum(1) == 0).sum() + (np.abs(x[:, half:]).sum(1) == 0).sum())
+    zeros = int((np.abs(x[:, :t]).sum(1) == 0).sum() + (np.abs(x[:, t:]).sum(1) == 0).sum())
     add("all-zero text or image vectors", zeros, zeros == 0)
     return rows
 
@@ -149,17 +190,17 @@ def clean_edges(edges: np.ndarray, n: int) -> np.ndarray:
 
 
 def normalize_per_modality(feat: np.ndarray, text_dim: int) -> np.ndarray:
-    """L2-normalize the text half and the image half of every feature vector separately.
+    """L2-normalize the text part and the image part of every feature vector separately.
 
-    The EDA (Fig. 4) showed that the two halves differ in scale by up to 100x
+    The EDA (Fig. 4) showed that the two parts differ in scale by up to 100x
     (ImageBind), so without this step one modality would dominate.
 
     Args:
-        feat: features, shape (N, D), text half first.
-        text_dim: width of the text half.
+        feat: features, shape (N, D), text part first.
+        text_dim: width of the text part.
 
     Returns:
-        Normalized features with each half of unit length.
+        Normalized features with each part of unit length.
     """
     x = torch.from_numpy(feat)
     x = torch.cat([F.normalize(x[:, :text_dim], dim=1), F.normalize(x[:, text_dim:], dim=1)], dim=1)
@@ -184,18 +225,24 @@ def load_dataset(cfg: Config, verbose: bool = True) -> GraphData:
     n = len(raw["labels"])
 
     # 2. validation: stop early if the data is broken
-    failed = [r for r in validate(raw) if r["ok"] is False]
+    checks = validate(raw)
+    failed = [r for r in checks if r["ok"] is False]
     if failed:
         raise ValueError(f"Data validation failed: {failed}")
+    if verbose:
+        for r in checks:
+            if r["check"].startswith("training classes missing") and r["result"] != "none":
+                print(f"  note: {r['check']}: {r['result']}")
 
     # 3. cleaning: unique undirected edges, then both directions for message passing
+    #    (MAGB stores each edge once; MM-Graph sometimes twice; both end up the same)
     und = clean_edges(raw["edges"], n)
     src = np.concatenate([und[:, 0], und[:, 1]])
     dst = np.concatenate([und[:, 1], und[:, 0]])
     g = dgl.graph((torch.from_numpy(src), torch.from_numpy(dst)), num_nodes=n)
 
     # 4. preprocessing: per-modality L2 normalization
-    text_dim = raw["feat"].shape[1] // 2
+    text_dim = int(raw["text_dim"])
     feat = torch.from_numpy(normalize_per_modality(raw["feat"], text_dim))
     g.ndata["feat"] = feat.half() if cfg.fp16_features else feat
     g.ndata["label"] = torch.from_numpy(raw["labels"])
@@ -210,5 +257,6 @@ def load_dataset(cfg: Config, verbose: bool = True) -> GraphData:
     if verbose:
         print(f"{cfg.dataset} [{cfg.feature}]: {n:,} nodes | {len(und):,} undirected edges | "
               f"{len(np.unique(used))} classes present (ids 0..{num_classes - 1}) | "
+              f"text/image {text_dim}/{raw['feat'].shape[1] - text_dim} | "
               f"train/val/test {len(raw['train_idx']):,}/{len(raw['val_idx']):,}/{len(raw['test_idx']):,}")
     return GraphData(g, splits, num_classes, text_dim)
