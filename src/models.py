@@ -5,7 +5,9 @@
 #   fusion       proposed model: two streams, fused at EVERY layer (Fig. 7)     #
 #   fusion-gate  same, with a learned gate instead of the average (ablation)    #
 #   late         same two streams, fused only at the output (late fusion)       #
+#   fusion-first / fusion-last  fused only before the first / the last layer   #
 #   sage, gcn, gat   early fusion: one GNN on the concatenated features         #
+#   gcn-sl, gat-sl   GCN / GAT with self-loops, as in their original papers     #
 #   mmgcn, mgat  published late-fusion multimodal GNNs, ported from the         #
 #                MM-Graph node-classification code (see MultimodalBaselineGNN)  #
 # Author: Tayyab Ur Rehman Rathore                                              #
@@ -21,7 +23,15 @@ from dgl.dataloading import DataLoader, MultiLayerFullNeighborSampler
 from dgl.nn.functional import edge_softmax
 
 MODEL_NAMES = ("fusion", "fusion-gate", "late", "sage", "gcn", "gat", "mmgcn", "mgat",
-               "mmgcn-noid", "mgat-noid", "fusion-id", "fusion-idl")
+               "mmgcn-noid", "mgat-noid", "fusion-id", "fusion-idl",
+               "fusion-first", "fusion-last", "gcn-sl", "gat-sl")
+# Fusion-position variants (where should the modalities meet?), identical architecture:
+#   fusion        fused before EVERY layer      late          never (only at the output)
+#   fusion-first  fused before the FIRST layer only
+#   fusion-last   fused before the LAST layer only
+# Self-loop variants: our graphs have no self-loops, so DGL's GraphConv / GATConv never
+# see a node's own features (SAGEConv has a separate self weight). gcn-sl / gat-sl add a
+# self-loop to every node inside each sampled block, as GCN and GAT are defined.
 # Node-id embedding variants (a fairness control; see MultimodalBaselineGNN):
 #   mmgcn / mgat            as published: a trained per-node embedding at every layer
 #   mmgcn-noid / mgat-noid  the same models without it (architecture vs. architecture)
@@ -29,6 +39,20 @@ MODEL_NAMES = ("fusion", "fusion-gate", "late", "sage", "gcn", "gat", "mmgcn", "
 #                           at the input, to measure how much of a gain comes from it
 #   fusion-idl              the same embedding added again before EVERY layer, as
 #                           MMGCN/MGAT do; one shared table, so no extra parameters
+
+
+def _with_self_loops(block):
+    """The same block with exactly one self-loop per destination node.
+
+    In a DGL block the destination nodes are the first ``num_dst_nodes`` source
+    nodes, so local edge (i, i) is the node's edge to itself.
+    """
+    src, dst = block.edges()
+    keep = src != dst                                        # drop any existing self-loops
+    loops = torch.arange(block.num_dst_nodes(), device=src.device)
+    return dgl.create_block((torch.cat([src[keep], loops]), torch.cat([dst[keep], loops])),
+                            num_src_nodes=block.num_src_nodes(), num_dst_nodes=block.num_dst_nodes(),
+                            device=src.device)
 
 
 def _full_neighbor_loader(g, device, batch_size: int):
@@ -62,7 +86,8 @@ class LayerwiseFusionGNN(nn.Module):
 
     def __init__(self, in_dim: int, text_dim: int, hidden_dim: int, num_classes: int,
                  num_layers: int = 3, dropout: float = 0.5, fusion: str = "mean",
-                 use_layer_norm: bool = True, num_nodes: int = None, id_mode: str = None):
+                 use_layer_norm: bool = True, num_nodes: int = None, id_mode: str = None,
+                 fuse_at: str = "all"):
         """Create the model.
 
         Args:
@@ -81,10 +106,14 @@ class LayerwiseFusionGNN(nn.Module):
                 the ``fusion-id`` control) or ``"layer"`` (the same single
                 embedding added to both streams before every layer, as in
                 MMGCN/MGAT, the ``fusion-idl`` control).
+            fuse_at: before which layers the streams are fused: ``"all"``,
+                ``"first"`` or ``"last"`` (fusion-position study).
         """
         super().__init__()
         assert fusion in ("mean", "gate", "none")
         assert id_mode in (None, "input", "layer")
+        assert fuse_at in ("all", "first", "last")
+        self.fuse_at = fuse_at
         assert id_mode is None or num_nodes, "id_mode needs num_nodes"
         self.id_mode = id_mode
         self.id_emb = nn.Embedding(num_nodes, hidden_dim) if id_mode else None
@@ -133,7 +162,9 @@ class LayerwiseFusionGNN(nn.Module):
         if self.id_mode == "layer":                           # fusion-idl: node ids before every layer
             idv = self.id_emb(block.srcdata[dgl.NID])
             h_txt, h_img = h_txt + idv, h_img + idv
-        f = self.fuse(l, h_txt, h_img)
+        fused_here = (self.fuse_at == "all" or (self.fuse_at == "first" and l == 0)
+                      or (self.fuse_at == "last" and l == self.num_layers - 1))
+        f = self.fuse(l, h_txt, h_img) if fused_here else torch.zeros_like(h_txt)
         out_txt = self.sage_txt[l](block, h_txt + f)          # residual injection + aggregation
         out_img = self.sage_img[l](block, h_img + f)
         out_txt = self.dropout(F.relu(self.norm_txt[l](out_txt)))
@@ -202,7 +233,8 @@ class EarlyFusionGNN(nn.Module):
     """
 
     def __init__(self, in_dim: int, hidden_dim: int, num_classes: int, num_layers: int = 3,
-                 dropout: float = 0.5, conv: str = "sage", use_layer_norm: bool = True, gat_heads: int = 4):
+                 dropout: float = 0.5, conv: str = "sage", use_layer_norm: bool = True, gat_heads: int = 4,
+                 self_loops: bool = False):
         """Create the baseline.
 
         Args:
@@ -214,9 +246,11 @@ class EarlyFusionGNN(nn.Module):
             conv: ``"sage"``, ``"gcn"`` or ``"gat"``.
             use_layer_norm: apply LayerNorm after every layer.
             gat_heads: number of attention heads for GAT.
+            self_loops: give every node a self-loop in each block (GCN / GAT as defined).
         """
         super().__init__()
         assert conv in ("sage", "gcn", "gat")
+        self.self_loops = self_loops
         self.conv, self.num_layers, self.hidden_dim, self.num_classes = conv, num_layers, hidden_dim, num_classes
         dims = [in_dim] + [hidden_dim] * num_layers
         self.convs = nn.ModuleList()
@@ -235,6 +269,8 @@ class EarlyFusionGNN(nn.Module):
 
     def layer(self, l: int, block, h: torch.Tensor) -> torch.Tensor:
         """One message-passing layer followed by LayerNorm -> ReLU -> Dropout."""
+        if self.self_loops:
+            block = _with_self_loops(block)
         h = self.convs[l](block, h)
         if self.conv == "gat":
             h = h.flatten(1)                                  # concatenate the heads
@@ -430,14 +466,16 @@ def build_model(name: str, in_dim: int, text_dim: int, num_classes: int, cfg, gr
     needs_graph = name in ("fusion-id", "fusion-idl", "mmgcn", "mgat", "mmgcn-noid", "mgat-noid")
     if needs_graph and graph is None:
         raise ValueError(f"model '{name}' needs the graph (pass graph=data.graph)")
-    if name in ("fusion", "fusion-gate", "late", "fusion-id", "fusion-idl"):
-        fusion = {"fusion": "mean", "fusion-gate": "gate", "late": "none",
-                  "fusion-id": "mean", "fusion-idl": "mean"}[name]
+    if name in ("fusion", "fusion-gate", "late", "fusion-id", "fusion-idl", "fusion-first", "fusion-last"):
+        fusion = {"fusion-gate": "gate", "late": "none"}.get(name, "mean")
         id_mode = {"fusion-id": "input", "fusion-idl": "layer"}.get(name)
+        fuse_at = {"fusion-first": "first", "fusion-last": "last"}.get(name, "all")
         num_nodes = graph.num_nodes() if id_mode else None
-        return LayerwiseFusionGNN(in_dim, text_dim, fusion=fusion, num_nodes=num_nodes, id_mode=id_mode, **common)
-    if name in ("sage", "gcn", "gat"):
-        return EarlyFusionGNN(in_dim, conv=name, gat_heads=cfg.gat_heads, **common)
+        return LayerwiseFusionGNN(in_dim, text_dim, fusion=fusion, num_nodes=num_nodes, id_mode=id_mode,
+                                  fuse_at=fuse_at, **common)
+    if name in ("sage", "gcn", "gat", "gcn-sl", "gat-sl"):
+        return EarlyFusionGNN(in_dim, conv=name.split("-")[0], gat_heads=cfg.gat_heads,
+                              self_loops=name.endswith("-sl"), **common)
     if name in ("mmgcn", "mgat", "mmgcn-noid", "mgat-noid"):
         return MultimodalBaselineGNN(in_dim, text_dim, cfg.hidden_dim, num_classes, graph.num_nodes(),
                                      graph.in_degrees(), num_layers=cfg.num_layers, dropout=cfg.dropout,
