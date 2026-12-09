@@ -18,6 +18,7 @@ Examples
   python scripts/ntsformer_adapter.py final --dataset movies --feature llama-clip
 """
 import argparse
+import dataclasses
 import json
 import math
 import os
@@ -154,6 +155,25 @@ def run_once(a, overrides):
                 train_mask, valid_mask, test_mask,
                 (empty, empty, valid_index), (empty, empty, test_index))
 
+    # Their released configs for ele-fashion and books-nc still pass keys that are no longer
+    # fields of ColdGNNConfig (num_clusters, ema_alpha, gl_drop_rate). The model never reads
+    # them, so they are kept as plain attributes instead of raising a TypeError.
+    base_cls = nts_config.ColdGNNConfig
+    known = {f.name for f in dataclasses.fields(base_cls)}
+
+    class TolerantConfig(base_cls):
+        def __init__(self, *args, **kwargs):
+            extra = {k: kwargs.pop(k) for k in list(kwargs) if k not in known}
+            super().__init__(*args, **kwargs)
+            for k, v in extra.items():
+                setattr(self, k, v)
+            if extra:
+                print(f"[adapter] unused keys in their config, kept as attributes: {extra}", flush=True)
+
+    # main_ntsformer.py builds its command-line options from this class: keep the field list
+    TolerantConfig.__annotations__ = dict(base_cls.__annotations__)
+    TolerantConfig.__name__ = TolerantConfig.__qualname__ = base_cls.__name__
+    nts_config.ColdGNNConfig = TolerantConfig
     original_config = nts_config.load_coldgnn_default_config
 
     def config_for(dataset_name, *args, **kwargs):
@@ -208,7 +228,8 @@ def call_run(a, seed, params, setting="normal"):
            "--seed", str(seed), "--setting", setting, "--json-out", out,
            "--nts-dir", str(a.nts_dir), "--data-dir", str(a.data_dir),
            "--params", json.dumps(params)]
-    subprocess.run(cmd, check=True)
+    env = {**os.environ, "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"}
+    subprocess.run(cmd, check=True, env=env)
     with open(out) as f:
         return json.load(f)
 
@@ -236,12 +257,23 @@ def sweep(a):
     for i, params in enumerate(sample_trials(a.trials, a.search_seed)):
         if i < len(state["trials"]):
             continue  # resume
-        r = call_run(a, 0, params)
+        try:
+            r = call_run(a, 0, params)
+        except subprocess.CalledProcessError:
+            if i == 0:   # the authors' own setting must run; otherwise something is wrong
+                raise
+            # e.g. a configuration that does not fit in GPU memory: recorded as failed
+            state["trials"].append({"trial": i, "params": params, "val_accuracy": None,
+                                    "error": "run failed (see log; usually out of GPU memory)"})
+            json.dump(state, open(path, "w"), indent=1)
+            print(f"[sweep] trial {i}: FAILED  {params}", flush=True)
+            continue
         state["trials"].append({"trial": i, "params": params, "val_accuracy": r["val_accuracy"],
                                 "val_macro_f1": r["val_macro_f1"], "best_epoch": r["best_epoch"]})
         json.dump(state, open(path, "w"), indent=1)
         print(f"[sweep] trial {i}: val {r['val_accuracy']:.4f}  {params}", flush=True)
-    state["best"] = max(state["trials"], key=lambda t: t["val_accuracy"])
+    ok = [t for t in state["trials"] if t["val_accuracy"] is not None]
+    state["best"] = max(ok, key=lambda t: t["val_accuracy"])
     json.dump(state, open(path, "w"), indent=1)
     print("[sweep] best", state["best"], flush=True)
 
