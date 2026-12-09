@@ -192,9 +192,12 @@ def run_once(a, overrides):
                       "--isolate_val_test", "True", "--mm_miss_split_ratio", "0.3333,0.3333"]
 
     params = {**AUTHOR_DEFAULTS, **overrides}
+    epoch_args = []
+    if a.num_epochs:   # replaces their per-dataset schedule (e.g. only 50 epochs for books-nc)
+        epoch_args = ["--num_epochs", str(a.num_epochs), "--patience", str(a.num_epochs)]
     out_dir = tempfile.mkdtemp(prefix="nts-")
     sys.argv = (["main_ntsformer.py", "--dataset", a.dataset, "--seed", str(a.seed), "--gpu", "0",
-                 "--model_name", "ntsformer", "--output_dir", out_dir] + FIXED_ARGS + split_args
+                 "--model_name", "ntsformer", "--output_dir", out_dir] + FIXED_ARGS + split_args + epoch_args
                 + sum([[f"--{k}", str(v)] for k, v in params.items()], []))
     print("[adapter]", " ".join(sys.argv[1:]), flush=True)
 
@@ -228,6 +231,8 @@ def call_run(a, seed, params, setting="normal"):
            "--seed", str(seed), "--setting", setting, "--json-out", out,
            "--nts-dir", str(a.nts_dir), "--data-dir", str(a.data_dir),
            "--params", json.dumps(params)]
+    if a.num_epochs:
+        cmd += ["--num-epochs", str(a.num_epochs)]
     env = {**os.environ, "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"}
     subprocess.run(cmd, check=True, env=env)
     with open(out) as f:
@@ -252,7 +257,7 @@ def sweep(a):
     state = json.load(open(path)) if path.exists() else {
         "meta": {"dataset": a.dataset, "feature": a.feature, "model": "ntsformer",
                  "trials": a.trials, "search_seed": a.search_seed, "seed": 0,
-                 "selection": "validation accuracy"},
+                 "selection": "validation accuracy", "num_epochs": a.num_epochs or "authors' default"},
         "trials": []}
     for i, params in enumerate(sample_trials(a.trials, a.search_seed)):
         if i < len(state["trials"]):
@@ -309,6 +314,8 @@ def main():
     p.add_argument("--trials", type=int, default=20)
     p.add_argument("--search-seed", type=int, default=0)
     p.add_argument("--setting", choices=["normal", "coldstart"], default="normal")
+    p.add_argument("--num-epochs", type=int, default=None,
+                   help="training epochs (default: the authors' schedule for the dataset)")
     p.add_argument("--params", default="{}", help="JSON dict of hyper-parameters (run mode)")
     p.add_argument("--json-out", default="ntsformer_result.json")
     a = p.parse_args()
