@@ -24,7 +24,17 @@ from dgl.nn.functional import edge_softmax
 
 MODEL_NAMES = ("fusion", "fusion-gate", "late", "sage", "gcn", "gat", "mmgcn", "mgat",
                "mmgcn-noid", "mgat-noid", "fusion-id", "fusion-idl",
-               "fusion-first", "fusion-last", "gcn-sl", "gat-sl")
+               "fusion-first", "fusion-last", "gcn-sl", "gat-sl",
+               "fusion-xgate", "fusion-a25", "fusion-a50", "fusion-a75",
+               "fusion-q10", "fusion-q25", "fusion-q50")
+# How each stream receives the other modality (Dec 11, suggested by Prof. Akilan):
+#   fusion-xgate   directional cross-modal gating: text gates how much image information
+#                  it takes in, and image gates how much text it takes in (two gates,
+#                  two different messages) instead of one shared fused vector
+#   fusion-aXX     fusion strength: only XX% of the fused vector is injected
+#                  (100% = fusion, 0% = late)
+#   fusion-qXX     node-selective fusion: a learned score per node; only the top XX%
+#                  of the nodes in each block receive the fused vector
 # Fusion-position variants (where should the modalities meet?), identical architecture:
 #   fusion        fused before EVERY layer      late          never (only at the output)
 #   fusion-first  fused before the FIRST layer only
@@ -87,7 +97,7 @@ class LayerwiseFusionGNN(nn.Module):
     def __init__(self, in_dim: int, text_dim: int, hidden_dim: int, num_classes: int,
                  num_layers: int = 3, dropout: float = 0.5, fusion: str = "mean",
                  use_layer_norm: bool = True, num_nodes: int = None, id_mode: str = None,
-                 fuse_at: str = "all"):
+                 fuse_at: str = "all", alpha: float = 1.0, select_q: float = None):
         """Create the model.
 
         Args:
@@ -108,9 +118,14 @@ class LayerwiseFusionGNN(nn.Module):
                 MMGCN/MGAT, the ``fusion-idl`` control).
             fuse_at: before which layers the streams are fused: ``"all"``,
                 ``"first"`` or ``"last"`` (fusion-position study).
+            alpha: fusion strength, the share of the fused vector that is injected.
+            select_q: if set, only this share of the nodes in each block (those with
+                the highest learned score) receive the fused vector.
         """
         super().__init__()
-        assert fusion in ("mean", "gate", "none")
+        assert fusion in ("mean", "gate", "none", "xgate")
+        assert 0.0 <= alpha <= 1.0 and (select_q is None or 0.0 < select_q <= 1.0)
+        self.alpha, self.select_q = alpha, select_q
         assert id_mode in (None, "input", "layer")
         assert fuse_at in ("all", "first", "last")
         self.fuse_at = fuse_at
@@ -135,6 +150,14 @@ class LayerwiseFusionGNN(nn.Module):
         # Eq. (2), gated variant: g = sigmoid(W [h_txt || h_img])
         if fusion == "gate":
             self.gates = nn.ModuleList(nn.Linear(2 * hidden_dim, hidden_dim) for _ in range(num_layers))
+        # directional cross-modal gating: a message and a gate per direction and layer
+        if fusion == "xgate":
+            lin = lambda i, o: nn.ModuleList(nn.Linear(i, o) for _ in range(num_layers))
+            self.msg_img2txt, self.msg_txt2img = lin(hidden_dim, hidden_dim), lin(hidden_dim, hidden_dim)
+            self.gate_txt, self.gate_img = lin(2 * hidden_dim, hidden_dim), lin(2 * hidden_dim, hidden_dim)
+        # node-selective fusion: one learned score per node and layer
+        if select_q is not None:
+            self.node_score = nn.ModuleList(nn.Linear(2 * hidden_dim, 1) for _ in range(num_layers))
         self.dropout = nn.Dropout(dropout)
         # Eq. (5): classifier on the concatenated final streams
         self.classifier = nn.Linear(2 * hidden_dim, num_classes)
@@ -147,6 +170,34 @@ class LayerwiseFusionGNN(nn.Module):
             g = torch.sigmoid(self.gates[layer](torch.cat([h_txt, h_img], dim=1)))
             return g * h_txt + (1.0 - g) * h_img
         return torch.zeros_like(h_txt)                        # "none": late fusion
+
+    def messages(self, layer: int, h_txt: torch.Tensor, h_img: torch.Tensor):
+        """What each stream receives from the other modality at one layer.
+
+        Returns (to_txt, to_img). For mean and gate both streams receive the same
+        fused vector; for xgate each direction has its own message and gate.
+        Fusion strength and node selection are applied on top.
+        """
+        if self.fusion == "xgate":
+            both = torch.cat([h_txt, h_img], dim=1)
+            g_txt = torch.sigmoid(self.gate_txt[layer](both))                       # text decides
+            g_img = torch.sigmoid(self.gate_img[layer](torch.cat([h_img, h_txt], dim=1)))
+            to_txt = g_txt * self.msg_img2txt[layer](h_img)
+            to_img = g_img * self.msg_txt2img[layer](h_txt)
+        else:
+            to_txt = to_img = self.fuse(layer, h_txt, h_img)
+        if self.alpha != 1.0:
+            to_txt, to_img = self.alpha * to_txt, self.alpha * to_img
+        if self.select_q is not None:
+            # hard top-q mask in the forward pass; the score learns through a
+            # straight-through estimator (mask + s - s.detach())
+            s = torch.sigmoid(self.node_score[layer](torch.cat([h_txt, h_img], dim=1))).squeeze(1)
+            k = max(1, int(round(self.select_q * s.numel())))
+            hard = torch.zeros_like(s)
+            hard[torch.topk(s.detach(), k).indices] = 1.0
+            m = (hard + s - s.detach()).unsqueeze(1)
+            to_txt, to_img = m * to_txt, m * to_img
+        return to_txt, to_img
 
     def layer(self, l: int, block, h_txt: torch.Tensor, h_img: torch.Tensor):
         """Eq. (3): one fusion + message-passing layer for both streams.
@@ -164,9 +215,12 @@ class LayerwiseFusionGNN(nn.Module):
             h_txt, h_img = h_txt + idv, h_img + idv
         fused_here = (self.fuse_at == "all" or (self.fuse_at == "first" and l == 0)
                       or (self.fuse_at == "last" and l == self.num_layers - 1))
-        f = self.fuse(l, h_txt, h_img) if fused_here else torch.zeros_like(h_txt)
-        out_txt = self.sage_txt[l](block, h_txt + f)          # residual injection + aggregation
-        out_img = self.sage_img[l](block, h_img + f)
+        if fused_here:
+            to_txt, to_img = self.messages(l, h_txt, h_img)
+        else:
+            to_txt = to_img = torch.zeros_like(h_txt)
+        out_txt = self.sage_txt[l](block, h_txt + to_txt)     # residual injection + aggregation
+        out_img = self.sage_img[l](block, h_img + to_img)
         out_txt = self.dropout(F.relu(self.norm_txt[l](out_txt)))
         out_img = self.dropout(F.relu(self.norm_img[l](out_img)))
         return out_txt, out_img
@@ -466,13 +520,17 @@ def build_model(name: str, in_dim: int, text_dim: int, num_classes: int, cfg, gr
     needs_graph = name in ("fusion-id", "fusion-idl", "mmgcn", "mgat", "mmgcn-noid", "mgat-noid")
     if needs_graph and graph is None:
         raise ValueError(f"model '{name}' needs the graph (pass graph=data.graph)")
-    if name in ("fusion", "fusion-gate", "late", "fusion-id", "fusion-idl", "fusion-first", "fusion-last"):
-        fusion = {"fusion-gate": "gate", "late": "none"}.get(name, "mean")
+    if name in ("fusion", "fusion-gate", "late", "fusion-id", "fusion-idl", "fusion-first", "fusion-last",
+                "fusion-xgate", "fusion-a25", "fusion-a50", "fusion-a75",
+                "fusion-q10", "fusion-q25", "fusion-q50"):
+        fusion = {"fusion-gate": "gate", "late": "none", "fusion-xgate": "xgate"}.get(name, "mean")
+        alpha = {"fusion-a25": 0.25, "fusion-a50": 0.5, "fusion-a75": 0.75}.get(name, 1.0)
+        select_q = {"fusion-q10": 0.10, "fusion-q25": 0.25, "fusion-q50": 0.5}.get(name)
         id_mode = {"fusion-id": "input", "fusion-idl": "layer"}.get(name)
         fuse_at = {"fusion-first": "first", "fusion-last": "last"}.get(name, "all")
         num_nodes = graph.num_nodes() if id_mode else None
         return LayerwiseFusionGNN(in_dim, text_dim, fusion=fusion, num_nodes=num_nodes, id_mode=id_mode,
-                                  fuse_at=fuse_at, **common)
+                                  fuse_at=fuse_at, alpha=alpha, select_q=select_q, **common)
     if name in ("sage", "gcn", "gat", "gcn-sl", "gat-sl"):
         return EarlyFusionGNN(in_dim, conv=name.split("-")[0], gat_heads=cfg.gat_heads,
                               self_loops=name.endswith("-sl"), **common)
